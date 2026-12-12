@@ -1,0 +1,6 @@
+<div class="stats">
+  <div class="statbox"><b>{{ ov.concepts_learned }}/{{ ov.concepts_total }}</b><span>concepts learned</span><div class="bar"><div style="width:{{ ov.concept_pct }}%"></div></div></div>
+  <div class="statbox"><b>{{ ov.completed }}/{{ ov.assigned }}</b><span>homework done ({{ ov.on_time }} on time)</span></div>
+  <div class="statbox"><b>{% if ov.avg_score is not None %}{{ ov.avg_score }}%{% else %}-{% endif %}</b><span>average score</span></div>
+  <div class="statbox"><b>{{ ov.learning_minutes }} min</b><span>with the tutor</span></div>
+</div>

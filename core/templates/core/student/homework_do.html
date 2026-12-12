@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}{% block title %}{{ a.title }}{% endblock %}
+{% block content %}
+<h1>{{ a.title }}</h1>
+<p class="muted">{% if a.classroom %}{{ a.classroom.name }} · due {{ a.due_at|date:"D M j, g:i A" }}{% if a.overdue %} <span class="pill late">overdue: you can still submit</span>{% endif %} · {% endif %}{{ a.get_exam_mode_display }}
+{% if stats.student_messages %} · you studied with the tutor for {{ stats.learning_minutes }} min{% elif not a.is_practice %} · <a href="{% url 'learn_for_homework' a.id %}">want to learn with the tutor first?</a>{% endif %}</p>
+{% if a.instructions %}<p>{{ a.instructions }}</p>{% endif %}
+{% if a.exam_mode == 'oral' %}<p class="muted">Oral homework: press <strong>Listen</strong> to hear each question, then <strong>Answer aloud</strong> and explain your thinking out loud. You can fix the transcript before submitting.</p>
+{% else %}<p class="muted">Explain your reasoning. You get credit for <em>how</em> you think, not just the final answer.</p>{% endif %}
+<form method="post" class="card" id="qform">{% csrf_token %}
+{% for q in a.questions %}<div class="q">
+  <p><strong>Q{{ forloop.counter }}.</strong> <span class="qtext">{{ q.question }}</span></p>
+  {% if q.options %}<ul class="opts">{% for o in q.options %}<li>{{ o }}</li>{% endfor %}</ul>{% endif %}
+  {% if a.exam_mode == 'oral' %}<p class="row"><button type="button" class="btn ghost listen">🔊 Listen</button><button type="button" class="btn ghost mic" data-target="q{{ forloop.counter0 }}">🎤 Answer aloud</button></p>{% endif %}
+  <input type="hidden" name="mode{{ forloop.counter0 }}" value="{{ a.exam_mode }}">
+  <textarea name="q{{ forloop.counter0 }}" id="q{{ forloop.counter0 }}" rows="4" aria-label="Answer to question {{ forloop.counter }}" placeholder="{% if q.options %}Pick an option and explain why{% else %}Your answer and reasoning{% endif %}"></textarea>
+</div>{% endfor %}
+<p style="margin-top:16px"><button class="btn" id="submitbtn">Submit homework</button></p></form>
+{% endblock %}
+{% block scripts %}<script>
+document.getElementById('qform').addEventListener('submit', () => { const b=document.getElementById('submitbtn'); b.disabled=true; b.textContent='Evaluating your thinking…'; });
+document.querySelectorAll('.listen').forEach(btn => btn.onclick = () => {
+  const q = btn.closest('.q'); const text = q.querySelector('.qtext').innerText + ' ' + Array.from(q.querySelectorAll('.opts li')).map(li=>li.innerText).join('. ');
+  speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); });
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+document.querySelectorAll('.mic').forEach(mic => { if(!SR){ mic.textContent='🎤 Voice needs Chrome or Edge'; mic.disabled=true; return; }
+  let rec=null; mic.onclick = () => { if(rec){ rec.stop(); return; } const box=document.getElementById(mic.dataset.target), base=box.value;
+    rec=new SR(); rec.lang='en-US'; rec.continuous=true; rec.interimResults=true;
+    rec.onresult = ev => { box.value = (base+' '+Array.from(ev.results).map(r=>r[0].transcript).join('')).trim(); };
+    rec.onend = () => { rec=null; mic.classList.remove('on'); mic.textContent='🎤 Answer aloud'; };
+    mic.classList.add('on'); mic.textContent='⏹ Stop'; rec.start(); }; });
+</script>{% endblock %}

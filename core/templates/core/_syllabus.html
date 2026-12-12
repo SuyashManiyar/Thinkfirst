@@ -1,0 +1,6 @@
+{% for m, rows, learned in ov.syllabus %}<div class="card"><h3 style="margin-top:0">{{ m.title }} <span class="muted">· {{ learned }}/{{ rows|length }} concepts learned</span></h3>
+{% if m.summary %}<p class="muted">{{ m.summary }}</p>{% endif %}
+<ul class="concepts">{% for c, p in rows %}<li class="{% if p and p.mastery >= 0.7 %}learned{% elif p %}progress{% else %}todo{% endif %}">
+  <span class="dot" aria-hidden="true"></span><span><strong>{{ c.name }}</strong>{% if c.description %} <span class="muted">· {{ c.description }}</span>{% endif %}</span>
+  <span class="state">{% if p %}{% if p.mastery >= 0.7 %}Learned{% else %}In progress{% endif %} · {% widthratio p.mastery 1 100 %}%{% else %}Not yet assessed{% endif %}</span></li>{% endfor %}</ul></div>
+{% empty %}<div class="card muted">No syllabus yet: nothing has been assigned.</div>{% endfor %}

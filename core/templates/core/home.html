@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}{% block title %}Learn by thinking{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="tagline">ThinkFirst · AI that guides the thinking, never hands over the answer.</p>
+  <h1>An AI tutor that makes you think, not one that thinks for you.</h1>
+  <p class="stat">In a trial with nearly 1,000 high school students, an unrestricted ChatGPT-style tutor raised practice
+  scores by 48% but <strong>lowered exam scores by 17%</strong>. ThinkFirst is built the other way around.</p>
+  <p><a class="btn" href="{% url 'signup' %}">Get started</a> <a class="btn ghost" href="{% url 'login' %}">Log in</a></p>
+</section>
+<div class="grid">
+  <div class="card"><h2>Material Teacher</h2><p>Upload any material. A Socratic tutor guides you with questions and a hint ladder, and never just hands over the answer.</p></div>
+  <div class="card"><h2>Quiz Generator &amp; Evaluator</h2><p>Quizzes built from what you explored. The Evaluator scores your reasoning and problem solving, not only right answers. Written or oral.</p></div>
+  <div class="card"><h2>Reports</h2><p>Parents get a plain-language report with ideas to help at home. Teachers see transcripts, misconceptions and hint dependence.</p></div>
+  <div class="card"><h2>Built for every learner</h2><p>Read-aloud, voice answers, dyslexia-friendly font, large text and high contrast. A learner profile that adapts over time.</p></div>
+</div>
+{% endblock %}

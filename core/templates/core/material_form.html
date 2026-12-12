@@ -1,0 +1,4 @@
+{% extends "core/base.html" %}{% block title %}Upload material{% endblock %}
+{% block content %}<div class="card" style="max-width:640px"><h1>Upload material</h1>
+<p class="muted">Notes, a textbook chapter, an article: anything with text. The tutor teaches only from what you upload.</p>
+<form method="post" enctype="multipart/form-data">{% include "core/_form.html" %}<button class="btn">Upload</button></form></div>{% endblock %}

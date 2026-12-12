@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}{% load tf %}{% block title %}Parent dashboard{% endblock %}
+{% block content %}{% for k in kids %}
+<h1>{{ k.child.first_name|default:k.child.username }}'s learning</h1>
+{% with ov=k.ov persona=k.persona %}{% include "core/_stats.html" %}
+<div class="grid"><div>
+<h2>What's on the syllabus, and what's been learned</h2>{% include "core/_syllabus.html" %}
+</div><div>
+<div class="card"><h2 style="margin-top:0">Homework</h2>{% for a, sub in ov.homework %}<p><strong>{{ a.title }}</strong> <span class="muted">· {{ a.classroom.name }} · due {{ a.due_at|date:"M j" }}</span><br>
+{% if sub.status == 'submitted' %}<span class="pill">Done{% if sub.late %}, late{% endif %}</span> <a href="{% url 'submission' sub.id %}">read report</a>{% elif a.overdue %}<span class="pill late">Missing</span>{% elif sub %}<span class="pill warn">In progress</span>{% else %}<span class="pill warn">Not started</span>{% endif %}</p>
+{% empty %}<p class="muted">No homework assigned yet.</p>{% endfor %}</div>
+{% for sub in k.reports %}{% if sub.report %}<div class="card"><h3 style="margin-top:0">{{ sub.assignment.title }} <span class="muted">· {{ sub.submitted_at|date:"M j" }}</span></h3>{{ sub.report.parent_report|markdownify }}</div>{% endif %}{% endfor %}
+{% include "core/_persona.html" %}
+</div></div>{% endwith %}
+{% empty %}<h1>No children linked</h1><p>Ask your child for their ThinkFirst username.</p>{% endfor %}{% endblock %}

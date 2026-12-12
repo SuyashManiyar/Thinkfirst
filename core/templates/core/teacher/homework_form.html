@@ -1,0 +1,6 @@
+{% extends "core/base.html" %}{% block title %}New homework{% endblock %}
+{% block content %}<div class="card" style="max-width:700px"><h1>Create homework with AI</h1>
+{% if not form.fields.material.queryset.exists %}<p>First <a href="{% url 'material_new' %}">upload learning material</a>.</p>{% else %}
+<p class="muted">Pick a class and material. The AI drafts the questions from the material's syllabus; you review and edit them before anything reaches students.</p>
+<form method="post" id="hwform">{% include "core/_form.html" %}<button class="btn" id="gen">Generate draft</button></form>{% endif %}</div>{% endblock %}
+{% block scripts %}<script>document.getElementById('hwform')?.addEventListener('submit',()=>{const b=document.getElementById('gen');b.disabled=true;b.textContent='AI is writing the homework…';});</script>{% endblock %}

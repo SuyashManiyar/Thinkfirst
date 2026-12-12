@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}{% load tf %}{% block title %}{{ a.title }}: {{ sub.student.first_name|default:sub.student.username }}{% endblock %}
+{% block content %}
+<h1>{{ a.title }}</h1>
+<p class="muted"><a href="{% url 'student_detail' sub.student.id %}">{{ sub.student.first_name|default:sub.student.username }}</a> · {{ a.material.title }} ·
+{% if a.is_guided and not a.is_practice %}Guided concepts{% else %}Test sheet ({{ a.get_exam_mode_display|lower }}){% endif %}
+{% if sub.submitted_at %} · submitted {{ sub.submitted_at|date:"M j, g:i A" }}{% if sub.late %} <span class="pill late">late</span>{% else %} <span class="pill">on time</span>{% endif %}{% endif %}
+· {% if stats.student_messages %}{{ stats.learning_sessions }} learning session{{ stats.learning_sessions|pluralize }}, {{ stats.learning_minutes }} min, peak hint {{ stats.peak_hint_level }}/3{% else %}no learning session{% endif %}</p>
+{% if sub.status != 'submitted' %}<div class="card">Not submitted yet.</div>{% endif %}
+{% if ev %}<div class="grid">
+<div class="card"><h2 style="margin-top:0">Score: {{ ev.score|floatformat:0 }}%</h2>
+  <p class="muted">Thinking profile (0-5)</p>
+  <div class="metric"><div class="lbl"><span>Understanding</span><span>{{ ev.understanding|floatformat:1 }}</span></div><div class="bar"><div style="width:{{ ev.understanding|pct }}%"></div></div></div>
+  <div class="metric"><div class="lbl"><span>Reasoning</span><span>{{ ev.reasoning|floatformat:1 }}</span></div><div class="bar"><div style="width:{{ ev.reasoning|pct }}%"></div></div></div>
+  <div class="metric"><div class="lbl"><span>Problem solving</span><span>{{ ev.problem_solving|floatformat:1 }}</span></div><div class="bar"><div style="width:{{ ev.problem_solving|pct }}%"></div></div></div>
+  <div class="metric"><div class="lbl"><span>Independence</span><span>{{ ev.independence|floatformat:1 }}</span></div><div class="bar"><div style="width:{{ ev.independence|pct }}%"></div></div></div>
+  <p>{{ ev.summary }}</p>
+  <h3>Concepts</h3>{% for c, v in ev.concept_scores.items %}<div class="metric"><div class="lbl"><span>{{ c }}</span><span>{% if v >= 0.7 %}Learned{% else %}In progress{% endif %} · {{ v|pct:1 }}%</span></div><div class="bar"><div style="width:{{ v|pct:1 }}%"></div></div></div>{% endfor %}
+</div>
+{% if sub.report %}<div class="card">{% if viewer_role == 'teacher' %}<h2 style="margin-top:0">Teacher report</h2>{{ sub.report.teacher_report|markdownify }}<details><summary>Parent report</summary>{{ sub.report.parent_report|markdownify }}</details>
+{% else %}<h2 style="margin-top:0">Report{% if viewer_role == 'parent' %} for you{% endif %}</h2>{{ sub.report.parent_report|markdownify }}{% endif %}</div>{% endif %}
+</div>{% endif %}
+{% if qa and not a.is_guided or qa and a.is_practice %}<div class="card"><h2 style="margin-top:0">Answers &amp; feedback</h2>
+{% for q, ans, e in qa %}<div class="q"><p><strong>Q{{ forloop.counter }}.</strong> {{ q.question }} <span class="pill">{{ q.concept }}</span>{% if e.score is not None and e.score != "" %} <span class="pill">{{ e.score|pct:1 }}%</span>{% endif %}{% if ans.mode == 'oral' %} <span class="pill">spoken</span>{% endif %}</p>
+<p><em>Answer:</em> {{ ans.answer|default:"(no answer)" }}</p>{% if e.feedback %}<p><em>Feedback:</em> {{ e.feedback }}</p>{% endif %}
+{% if viewer_role == 'teacher' or sub.status == 'submitted' and viewer_role == 'student' %}<p class="muted">Answer key: {{ q.answer_key }}</p>{% endif %}</div>{% endfor %}</div>{% endif %}
+<div class="grid">
+<div class="card"><h2 style="margin-top:0">Learning conversation{{ sessions|length|pluralize }}</h2><p class="muted">Recorded so teachers and parents can see how the student reasoned.</p>
+{% for s in sessions %}<div class="chat" style="height:auto;max-height:60vh">{% for m in s.messages.all %}{% if not forloop.first or m.role != 'student' %}<div class="bubble {{ m.role }}">{{ m.content|markdownify }}{% if viewer_role == 'teacher' and m.meta.signal %}<div class="muted" style="font-size:.8em">signal: {{ m.meta.signal }} · hint {{ m.meta.hint_level }}</div>{% endif %}</div>{% endif %}{% endfor %}</div>
+{% empty %}<p class="muted">The student went straight to the homework.</p>{% endfor %}</div>
+<div>{% include "core/_persona.html" %}
+{% if agent_runs %}<div class="card"><h2 style="margin-top:0">AI agent activity</h2><table><tr><th>Agent</th><th>Time</th><th>ms</th></tr>
+{% for r in agent_runs %}<tr><td>{{ r.agent }}{% if r.mocked %} <span class="pill warn">mock</span>{% endif %}</td><td>{{ r.created_at|time:"H:i:s" }}</td><td>{{ r.duration_ms }}</td></tr>{% endfor %}</table></div>{% endif %}
+</div></div>{% endblock %}

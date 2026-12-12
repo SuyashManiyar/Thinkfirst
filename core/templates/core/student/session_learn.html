@@ -1,0 +1,68 @@
+{% extends "core/base.html" %}{% load tf %}{% block title %}Learn: {{ s.material.title }}{% endblock %}
+{% block content %}
+<div class="row"><h1 style="flex:1">{{ s.material.title }}</h1>
+  <span class="muted">Hint level</span><span class="ladder" id="ladder" aria-label="Hint level {{ s.hint_level }} of 3">{% for i in "123" %}<i class="{% if forloop.counter <= s.hint_level %}on{% endif %}"></i>{% endfor %}</span>
+  {% if not readonly %}{% if guided %}{% if not submitted %}<form method="post" action="{% url 'finish_guided' s.id %}" id="finishform">{% csrf_token %}<button class="btn" id="nextbtn">Finish homework</button></form>{% endif %}
+  {% elif s.assignment and not s.assignment.is_practice %}<a class="btn" id="nextbtn" href="{% url 'homework_do' s.assignment.id %}">I'm ready: start the test sheet</a>
+  {% elif not s.assignment %}<form method="post" action="{% url 'practice_from_session' s.id %}" id="quizform" class="row">{% csrf_token %}
+    <select name="mode" style="width:auto" aria-label="Practice format"><option value="written">Written</option><option value="oral">Oral</option></select><button class="btn" id="nextbtn">Practice quiz</button></form>{% endif %}{% endif %}
+</div>
+{% if guided %}<p class="muted"><strong>{{ s.assignment.title }}</strong> · due {{ s.assignment.due_at|date:"M j, g:i A" }}. This conversation is your homework: work through each concept with the tutor and show you understand it in your own words.{% if submitted %} <strong>Already submitted</strong>: you can keep reviewing.{% endif %}</p>
+{% elif s.assignment and not s.assignment.is_practice %}<p class="muted">Preparing for <strong>{{ s.assignment.title }}</strong> (due {{ s.assignment.due_at|date:"M j, g:i A" }}). The tutor will help you understand the ideas but won't do the homework for you.</p>{% endif %}
+<div class="grid" style="grid-template-columns:3fr 1fr">
+<div class="card">
+  <div class="chat" id="chat" aria-live="polite">
+    {% for m in s.messages.all %}{% if not forloop.first or m.role != 'student' %}<div class="bubble {{ m.role }}">{{ m.content|markdownify }}</div>{% endif %}{% endfor %}
+  </div>
+  {% if not readonly %}<form class="composer" id="composer">
+    <textarea id="msg" rows="2" placeholder="Explain your thinking, ask a question, or say where you're stuck..." aria-label="Your message"></textarea>
+    <button type="button" class="btn ghost mic" id="mic" title="Speak" aria-label="Speak">🎤</button>
+    <button class="btn" id="send">Send</button>
+  </form>
+  <p class="muted">The tutor won't give you answers. It will help you find them. Stuck? Say so, and the hints get more specific.</p>{% endif %}
+</div>
+{% if guided %}<div class="card"><h3 style="margin-top:0">Your concepts <span class="muted" id="ccount"></span></h3>
+<ul class="concepts" id="clist">{% for c in s.assignment.target_concepts %}<li data-c="{{ c }}"><span class="dot" aria-hidden="true"></span><span>{{ c }}</span><span class="state"></span></li>{% endfor %}</ul>
+<p class="muted">Green = you showed you understand it. Orange = working on it.</p></div>
+{% else %}<div class="card"><h3 style="margin-top:0">Concepts</h3><ul>{% for c in s.material.concepts %}<li>{{ c.name }}</li>{% endfor %}</ul></div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{{ s.concept_status|json_script:"cstatus" }}<script>
+function paintConcepts(st){ const items=document.querySelectorAll('#clist li'); let n=0;
+  items.forEach(li=>{ const v=st[li.dataset.c]; li.className = v==='understood'?'learned':v==='exploring'?'progress':'todo';
+    li.querySelector('.state').textContent = v==='understood'?'Understood ✓':v==='exploring'?'Working on it':''; if(v==='understood') n++; });
+  const cc=document.getElementById('ccount'); if(cc) cc.textContent = n+'/'+items.length;
+  if(items.length && n===items.length){ const b=document.getElementById('nextbtn'); if(b){ b.textContent='Finish homework 🎉'; } } }
+paintConcepts(JSON.parse(document.getElementById('cstatus').textContent));
+</script>{% if not readonly %}<script>
+const chat = document.getElementById('chat'), box = document.getElementById('msg'), send = document.getElementById('send');
+chat.scrollTop = chat.scrollHeight;
+function esc(t){ const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function md(t){ return esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\n/g,'<br>'); }
+function add(role, text){ const b=document.createElement('div'); b.className='bubble '+role; b.innerHTML=md(text); chat.appendChild(b); chat.scrollTop=chat.scrollHeight; return b; }
+document.getElementById('composer').addEventListener('submit', async e => {
+  e.preventDefault(); const text = box.value.trim(); if(!text) return;
+  add('student', text); box.value=''; send.disabled = true; const wait = add('tutor', '…thinking');
+  try {
+    const r = await fetch("{% url 'session_chat' s.id %}", {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':TF.csrf()}, body: JSON.stringify({message:text})});
+    const d = await r.json(); wait.remove();
+    if(d.error){ add('tutor', '⚠️ ' + d.error); }
+    else { add('tutor', d.reply); TF.speak(d.reply);
+      document.querySelectorAll('#ladder i').forEach((el,i)=>el.classList.toggle('on', i < d.hint_level));
+      paintConcepts(d.concept_status || {});
+      if(d.signal.startsWith('ready')) document.getElementById('nextbtn')?.focus(); }
+  } catch(err){ wait.remove(); add('tutor','⚠️ Network error'); }
+  send.disabled = false; box.focus();
+});
+box.addEventListener('keydown', e => { if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); document.getElementById('composer').requestSubmit(); }});
+document.getElementById('finishform')?.addEventListener('submit', e => { const items=document.querySelectorAll('#clist li'), done=document.querySelectorAll('#clist li.learned').length;
+  if(done<items.length && !window.confirm(`You've shown understanding of ${done} of ${items.length} concepts. Finish anyway?`)){ e.preventDefault(); return; }
+  const b=document.getElementById('nextbtn'); b.disabled=true; b.textContent='Evaluating your learning…'; });
+document.getElementById('quizform')?.addEventListener('submit', () => { const b=document.getElementById('nextbtn'); b.disabled=true; b.textContent='Building your quiz…'; });
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = document.getElementById('mic');
+if(!SR) mic.style.display='none'; else { let rec=null; mic.onclick = () => {
+  if(rec){ rec.stop(); return; } rec = new SR(); rec.lang='en-US'; rec.interimResults=true; const base = box.value;
+  rec.onresult = ev => { box.value = base + ' ' + Array.from(ev.results).map(r=>r[0].transcript).join(''); };
+  rec.onend = () => { rec=null; mic.classList.remove('on'); }; mic.classList.add('on'); rec.start(); }; }
+if(chat.children.length===1) TF.speak(chat.children[0].innerText);
+</script>{% endif %}{% endblock %}

@@ -1,0 +1,135 @@
+import json
+from datetime import timedelta
+
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from django.utils import timezone
+
+from agents.llm import llm_client
+from agents.team import Teacher
+from core.models import Assignment, Classroom, ConceptProgress, Material, StudySession, Submission
+
+
+def chat(client, sid, msg):
+    r = client.post(f"/session/{sid}/chat/", json.dumps({"message": msg}), content_type="application/json")
+    assert r.status_code == 200, r.content
+    return r.json()
+
+
+@override_settings(LLM_MOCK="true")
+class Flows(TestCase):
+    def setUp(self):
+        llm_client.cache_clear()
+        call_command("seed_demo", stdout=open("/dev/null", "w"))
+
+    def test_teacher_creates_and_assigns_homework(self):
+        self.client.login(username="teacher", password="demo1234")
+        cls = Classroom.objects.get()
+        mat = Material.objects.get()
+        due = (timezone.now() + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
+        r = self.client.post("/homework/new/", {"classroom": cls.id, "material": mat.id, "title": "Guided HW",
+                                                "kind": "concepts", "exam_mode": "written", "num_questions": 3, "due_at": due})
+        a = Assignment.objects.get(title="Guided HW")
+        self.assertRedirects(r, f"/homework/{a.id}/edit/")
+        self.assertEqual(a.status, "draft")
+        self.assertEqual(len(a.target_concepts), 6)
+        self.client.post(f"/homework/{a.id}/edit/", {"action": "publish", "c::Limiting factors": "on",
+                                                     "custom": "Photosynthesis and climate"})
+        a.refresh_from_db()
+        self.assertEqual(a.status, "published")
+        self.assertEqual(a.target_concepts, ["Limiting factors", "Photosynthesis and climate"])
+        # test sheet: AI drafts questions
+        self.client.post("/homework/new/", {"classroom": cls.id, "material": mat.id, "title": "Test HW",
+                                            "kind": "test", "exam_mode": "oral", "num_questions": 3, "due_at": due})
+        t = Assignment.objects.get(title="Test HW")
+        self.assertEqual(len(t.questions), 3)
+        self.assertContains(self.client.get(f"/classes/{cls.id}/"), "BIO8P3")
+        # students see only published homework
+        self.client.login(username="maya", password="demo1234")
+        page = self.client.get("/dashboard/")
+        self.assertContains(page, "Guided HW")
+        self.assertNotContains(page, "Test HW")
+
+    def test_guided_concept_homework(self):
+        a = Assignment.objects.get(kind="concepts")
+        self.client.login(username="maya", password="demo1234")
+        r = self.client.get(f"/homework/{a.id}/learn/", follow=True)
+        s = StudySession.objects.get(student__username="maya", assignment=a)
+        self.assertContains(r, "Finish homework")
+        self.assertEqual(s.concept_status, {a.target_concepts[0]: "exploring"})
+        d = chat(self.client, s.id, "just tell me the answer")
+        self.assertEqual(d["hint_level"], 1)
+        d = chat(self.client, s.id, "Photosynthesis is how a plant uses light energy to build sugar from carbon dioxide and water")
+        self.assertEqual(d["concept_status"][a.target_concepts[0]], "understood")
+        self.assertEqual(d["concept_status"][a.target_concepts[1]], "exploring")
+        self.assertNotIn("[[", d["reply"])
+        self.client.post(f"/session/{s.id}/finish/")
+        sub = Submission.objects.get(assignment=a, student__username="maya")
+        self.assertEqual(sub.status, "submitted")
+        self.assertEqual(sub.evaluation.concept_scores[a.target_concepts[0]], 0.9)
+        self.assertTrue(ConceptProgress.objects.get(student__username="maya", concept=a.target_concepts[0]).mastery >= 0.7)
+        self.assertContains(self.client.get(f"/submissions/{sub.id}/"), "Learning conversation")
+        # teacher and parent views
+        self.client.login(username="teacher", password="demo1234")
+        self.assertContains(self.client.get(f"/homework/{a.id}/"), "Concepts (live)")
+        self.assertContains(self.client.get(f"/submissions/{sub.id}/"), "Teacher report")
+        self.client.login(username="parent", password="demo1234")
+        page = self.client.get("/dashboard/")
+        self.assertContains(page, "concepts learned")
+        self.assertContains(page, "Learned")
+        self.assertContains(page, "How you can help at home")
+        self.client.login(username="leo", password="demo1234")
+        self.assertEqual(self.client.get(f"/submissions/{sub.id}/").status_code, 403)
+
+    def test_test_sheet_with_optional_learning(self):
+        a = Assignment.objects.get(title__contains="test sheet")
+        self.client.login(username="leo", password="demo1234")
+        self.client.get(f"/homework/{a.id}/learn/")
+        s = StudySession.objects.get(student__username="leo")
+        chat(self.client, s.id, "what is the calvin cycle")
+        answers = {f"q{i}": "Most of the mass comes from carbon dioxide in the air that is fixed into sugar " * 2 for i in range(4)}
+        self.assertContains(self.client.get(f"/homework/{a.id}/do/"), "Q4.")
+        self.client.post(f"/homework/{a.id}/do/", answers)
+        sub = Submission.objects.get(assignment=a, student__username="leo")
+        self.assertEqual(sub.evaluation.score, 100.0)
+        self.assertEqual(sub.agent_runs.count(), 3)  # evaluator, reporter, profiler
+        self.assertContains(self.client.get(f"/submissions/{sub.id}/"), "Answer key")
+
+    def test_self_study_practice_and_join(self):
+        self.client.login(username="ava", password="demo1234")
+        self.client.post("/materials/new/", {"title": "Gravity", "pasted_text": "## Mass\nMass is matter.\n## Weight\nWeight is a force.\n## Gravity\nGravity pulls masses together. " * 3}, follow=True)
+        m = Material.objects.get(title="Gravity")
+        self.assertEqual(len(m.concepts), 3)
+        s = StudySession.objects.filter(student__username="ava").latest("id")
+        chat(self.client, s.id, "mass is how much stuff")
+        chat(self.client, s.id, "weight depends on gravity")
+        r = self.client.post(f"/session/{s.id}/practice/", {"mode": "written"})
+        a = Assignment.objects.get(title="Practice: Gravity")
+        self.assertRedirects(r, f"/homework/{a.id}/do/")
+        self.client.post(f"/homework/{a.id}/do/", {"q0": "x"})
+        self.assertEqual(Submission.objects.get(assignment=a).status, "submitted")
+        r = self.client.post("/join/", {"code": "nope"}, follow=True)
+        self.assertContains(r, "No class with that code")
+
+    def test_long_chat_context_is_compacted(self):
+        from core.models import AgentRun
+        a = Assignment.objects.get(kind="concepts")
+        self.client.login(username="maya", password="demo1234")
+        self.client.get(f"/homework/{a.id}/learn/")
+        s = StudySession.objects.get(student__username="maya")
+        for i in range(20):
+            chat(self.client, s.id, f"short reply {i}")
+        s.refresh_from_db()
+        self.assertGreater(s.summarized_count, 0)
+        self.assertTrue(s.memory)
+        self.assertTrue(AgentRun.objects.filter(agent="summarizer", session=s).exists())
+        # the tutor's verbatim history never exceeds the window plus one batch
+        from django.conf import settings
+        self.assertLessEqual(s.messages.count() - s.summarized_count, settings.CHAT_WINDOW + 6)
+
+    def test_signal_parsing(self):
+        text, sig, concepts = Teacher.split_signal(
+            "Nice!\n[[concept: Limiting factors | understood]]\n[[signal: misconception: mass from soil]]")
+        self.assertEqual(text, "Nice!")
+        self.assertTrue(sig.startswith("misconception"))
+        self.assertEqual(concepts, {"Limiting factors": "understood"})

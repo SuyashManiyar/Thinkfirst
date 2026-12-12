@@ -1,0 +1,6 @@
+<div class="card"><h2 style="margin-top:0">Learner profile</h2>
+<p>{{ persona.summary }}</p>
+{% if persona.strengths %}<p><strong>Strengths:</strong> {{ persona.strengths|join:", " }}</p>{% endif %}
+{% if persona.misconceptions %}<p><strong>Working on:</strong> {{ persona.misconceptions|join:", " }}</p>{% endif %}
+{% if persona.learning_preferences %}<p><strong>Learns best with:</strong> {{ persona.learning_preferences|join:", " }}</p>{% endif %}
+<p class="muted">Independence: {% widthratio persona.independence 1 100 %}% · updated {{ persona.updated_at|timesince }} ago</p></div>

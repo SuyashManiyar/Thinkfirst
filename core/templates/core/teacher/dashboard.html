@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}{% block title %}Teacher dashboard{% endblock %}
+{% block content %}<h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+<p class="row"><a class="btn" href="{% url 'homework_new' %}">Create homework with AI</a><a class="btn ghost" href="{% url 'material_new' %}">Upload material</a><a class="btn ghost" href="{% url 'class_new' %}">New class</a></p>
+<div class="grid">
+<div class="card"><h2 style="margin-top:0">My classes</h2>
+{% for c in classes %}<p><a href="{% url 'class_detail' c.id %}"><strong>{{ c.name }}</strong></a> <span class="muted">· {{ c.subject }} · {{ c.n }} students · code <b>{{ c.join_code }}</b></span></p>
+{% empty %}<p class="muted">No classes yet. <a href="{% url 'class_new' %}">Create one</a> and share its join code with students.</p>{% endfor %}</div>
+<div class="card"><h2 style="margin-top:0">Materials</h2>{% for m in materials %}<p>{{ m.title }} <span class="muted">· {{ m.concepts|length }} concepts</span> · <a href="{% url 'homework_new' %}?material={{ m.id }}">make homework</a></p>{% empty %}<p class="muted">None yet.</p>{% endfor %}</div>
+</div>
+<div class="card"><h2 style="margin-top:0">Assigned homework</h2><table><tr><th>Homework</th><th>Class</th><th>Format</th><th>Deadline</th><th>Completed</th></tr>
+{% for h in published %}<tr><td><a href="{% url 'homework_detail' h.id %}">{{ h.title }}</a></td><td>{{ h.classroom.name }}</td><td>{{ h.get_exam_mode_display }}</td>
+<td>{{ h.due_at|date:"M j, g:i A" }}{% if h.overdue %} <span class="pill late">past due</span>{% endif %}</td><td>{{ h.done }}/{{ h.size }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">Nothing assigned yet.</td></tr>{% endfor %}</table></div>
+{% if drafts %}<div class="card"><h2 style="margin-top:0">Drafts waiting for your review</h2>{% for h in drafts %}<p><a href="{% url 'homework_edit' h.id %}">{{ h.title }}</a> <span class="muted">· {{ h.classroom.name }} · {{ h.questions|length }} questions</span></p>{% endfor %}</div>{% endif %}
+{% endblock %}

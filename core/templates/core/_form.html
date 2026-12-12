@@ -1,0 +1,6 @@
+{% csrf_token %}{{ form.non_field_errors }}
+{% for f in form %}<div class="field">
+  {% if f.field.widget.input_type == 'checkbox' and not f.field.choices %}{{ f }} {{ f.label_tag }}
+  {% else %}{{ f.label_tag }}{{ f }}{% endif %}
+  {% if f.help_text %}<div class="help">{{ f.help_text|safe }}</div>{% endif %}{{ f.errors }}
+</div>{% endfor %}

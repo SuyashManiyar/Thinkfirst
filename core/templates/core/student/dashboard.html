@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}{% block title %}My homework{% endblock %}
+{% block content %}<h1>Hi {{ user.first_name|default:user.username }} 👋</h1>
+{% include "core/_stats.html" %}
+<div class="grid"><div>
+<div class="card"><h2 style="margin-top:0">Homework</h2>
+{% for a, sub in ov.homework %}<div class="q"><p><strong>{{ a.title }}</strong> {% if a.is_guided %}<span class="pill">Learn {{ a.target_concepts|length }} concepts with the tutor</span>{% else %}<span class="pill">{{ a.get_exam_mode_display }} test sheet</span>{% endif %}
+{% if sub.status == 'submitted' %}<span class="pill">Done{% if sub.late %}, late{% endif %}</span>{% elif a.overdue %}<span class="pill late">Overdue</span>{% endif %}<br>
+<span class="muted">{{ a.classroom.name }} · {{ a.material.title }} · due {{ a.due_at|date:"D M j, g:i A" }}{% if not a.overdue %} ({{ a.due_at|timeuntil }} left){% endif %}</span></p>
+<p class="row">{% if sub.status == 'submitted' %}<a class="btn" href="{% url 'submission' sub.id %}">See feedback</a><a class="btn ghost" href="{% url 'learn_for_homework' a.id %}">Review with tutor</a>
+{% elif a.is_guided %}<a class="btn" href="{% url 'learn_for_homework' a.id %}">{% if a.id in started %}Continue{% else %}Start{% endif %} guided homework</a>
+{% else %}<a class="btn" href="{% url 'learn_for_homework' a.id %}">Learn first with the tutor</a><a class="btn ghost" href="{% url 'homework_do' a.id %}">{% if sub %}Continue test sheet{% else %}Go straight to the test sheet{% endif %}</a>{% endif %}</p></div>
+{% empty %}<p class="muted">No homework right now.</p>{% endfor %}
+<form method="post" action="{% url 'join_class' %}" class="row" style="margin-top:16px">{% csrf_token %}<input type="text" name="code" placeholder="Class code" style="max-width:160px" aria-label="Class code"><button class="btn ghost">Join a class</button>
+<span class="muted">{% for c in classes %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}Not in any class yet{% endfor %}</span></form></div>
+<h2>My syllabus</h2>{% include "core/_syllabus.html" %}
+</div><div>
+{% include "core/_persona.html" %}
+<div class="card"><h2 style="margin-top:0">Study on my own</h2><p class="muted">Upload anything and learn it with the tutor, then take an adaptive practice quiz.</p>
+<p><a class="btn ghost" href="{% url 'material_new' %}">Upload material</a></p>
+{% for m in materials %}<p>{{ m.title }} · <a href="{% url 'study_material' m.id %}">study</a></p>{% endfor %}
+{% for s in practice %}<p class="muted"><a href="{% url 'submission' s.id %}">{{ s.assignment.title }}</a> {% if s.status == 'submitted' %}· {{ s.evaluation.score|floatformat:0 }}%{% endif %}</p>{% endfor %}</div>
+</div></div>{% endblock %}

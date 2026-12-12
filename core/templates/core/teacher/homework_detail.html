@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}{% block title %}{{ a.title }}{% endblock %}
+{% block content %}<h1>{{ a.title }}</h1>
+<p class="muted"><a href="{% url 'class_detail' a.classroom.id %}">{{ a.classroom.name }}</a> · {{ a.material.title }} · {% if a.is_guided %}Guided: {{ a.target_concepts|length }} concepts{% else %}Test sheet ({{ a.get_exam_mode_display|lower }}), {{ a.questions|length }} questions{% endif %} · due {{ a.due_at|date:"M j, g:i A" }}{% if a.overdue %} <span class="pill late">past due</span>{% endif %} · <a href="{% url 'homework_edit' a.id %}">{% if a.is_guided %}view concepts{% else %}view questions{% endif %}</a></p>
+<div class="card"><h2 style="margin-top:0">Students</h2><div style="overflow-x:auto"><table><tr><th>Student</th><th>Learning sessions</th><th>Tutor time</th><th>Peak hint</th>{% if a.is_guided %}<th>Concepts (live)</th>{% endif %}<th>Homework</th><th>Score</th><th>Reasoning</th><th>Problem solving</th><th>Independence</th><th></th></tr>
+{% for st, sub, stats in rows %}<tr><td><a href="{% url 'student_detail' st.id %}">{{ st.first_name|default:st.username }}</a></td>
+<td>{{ stats.learning_sessions }}</td><td>{% if stats.student_messages %}{{ stats.learning_minutes }} min · {{ stats.student_messages }} msgs{% else %}<span class="muted">{% if a.is_guided %}not started{% else %}skipped{% endif %}</span>{% endif %}</td><td>{{ stats.peak_hint_level }}/3</td>{% if a.is_guided %}<td>{{ stats.understood }}/{{ a.target_concepts|length }}</td>{% endif %}
+<td>{% if sub.status == 'submitted' %}<span class="pill">Submitted</span>{% if sub.late %} <span class="pill late">late</span>{% endif %}{% elif sub %}<span class="pill warn">In progress</span>{% else %}<span class="pill warn">Not started</span>{% endif %}</td>
+{% if sub.evaluation %}<td>{{ sub.evaluation.score|floatformat:0 }}%</td><td>{{ sub.evaluation.reasoning }}/5</td><td>{{ sub.evaluation.problem_solving }}/5</td><td>{{ sub.evaluation.independence }}/5</td><td><a href="{% url 'submission' sub.id %}">Report</a></td>
+{% else %}<td colspan="5"></td>{% endif %}</tr>{% endfor %}</table></div></div>
+{% if concept_avg %}<div class="card"><h2 style="margin-top:0">Concepts on this homework (class average)</h2>{% for c, v in concept_avg.items %}
+<div class="metric"><div class="lbl"><span>{{ c }}</span><span>{{ v }}%</span></div><div class="bar"><div style="width:{{ v }}%"></div></div></div>{% endfor %}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}{% block title %}Review: {{ a.title }}{% endblock %}
+{% block content %}<h1>Review homework: {{ a.title }}</h1>
+<p class="muted">{{ a.classroom.name }} · {{ a.material.title }} · {% if a.is_guided %}Guided concepts{% else %}Test sheet ({{ a.get_exam_mode_display|lower }}){% endif %} · due {{ a.due_at|date:"M j, g:i A" }} · {% if a.status == 'published' %}<span class="pill">Assigned</span>{% else %}<span class="pill warn">Draft, not visible to students</span>{% endif %}</p>
+<form method="post" class="card">{% csrf_token %}
+{% if a.is_guided %}
+<h2 style="margin-top:0">Concepts the student must learn</h2>
+<p class="muted">The student works through these one by one with the AI tutor, which knows the material and guides them without giving answers. A concept is marked learned only when the student explains or applies it in their own words.</p>
+<ul class="concepts">{% for c in a.material.concepts %}<li><input type="checkbox" name="c::{{ c.name }}" id="c{{ forloop.counter }}" {% if c.name in a.target_concepts %}checked{% endif %}>
+<label for="c{{ forloop.counter }}"><strong>{{ c.name }}</strong> <span class="muted" style="font-weight:400">· {{ c.description }}</span></label><span></span></li>{% endfor %}</ul>
+<div class="field" style="margin-top:12px"><label for="custom">Add your own concepts (one per line)</label><textarea name="custom" id="custom" rows="2">{{ extra_concepts }}</textarea></div>
+{% else %}
+{% for q in a.questions %}<div class="q"><p><strong>Q{{ forloop.counter }}</strong> <span class="pill">{{ q.type }}</span> <span class="pill">{{ q.concept }}</span>
+<label class="muted" style="float:right;font-weight:400"><input type="checkbox" name="del{{ forloop.counter0 }}"> remove</label></p>
+<textarea name="question{{ forloop.counter0 }}" rows="2" aria-label="Question {{ forloop.counter }}">{{ q.question }}</textarea>
+{% if q.options %}<ul>{% for o in q.options %}<li>{{ o }}</li>{% endfor %}</ul>{% endif %}
+<div class="field" style="margin-top:6px"><label class="muted">Answer key</label><textarea name="key{{ forloop.counter0 }}" rows="1">{{ q.answer_key }}</textarea></div>
+<p class="muted">Rubric: {{ q.rubric }}</p></div>
+{% empty %}<p>No questions yet. Try regenerating.</p>{% endfor %}{% endif %}
+<p class="row" style="margin-top:16px">
+{% if a.status != 'published' %}<button class="btn" name="action" value="publish">Assign to {{ a.classroom.name }}</button>{% endif %}
+<button class="btn ghost" name="action" value="save">Save edits</button>
+{% if a.status != 'published' and not a.is_guided %}<button class="btn ghost" name="action" value="regenerate" onclick="return confirm('Replace all questions with a new AI draft?')">Regenerate with AI</button>{% endif %}</p>
+</form>{% endblock %}
