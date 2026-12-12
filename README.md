@@ -20,8 +20,13 @@ python manage.py seed_demo  # demo class, accounts, material, homework
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000 and log in as `teacher`, `maya`, `leo`, `ava` or `parent` (password `demo1234`).
-The demo class "Biology, Period 3" has join code `BIO8P3`. `python manage.py createsuperuser` gives you `/admin/`.
+Open http://127.0.0.1:8000 and log in (password `demo1234` for every account):
+
+- Teachers: `teacher` (Ms. Rivera, "Biology, Period 3", join code `BIO8P3`) and `teacher2` (Mr. Okafor, "Math, Period 5", join code `MATH8P5`).
+- Students, all enrolled in both classes: `maya`, `leo`, `ava`, `noah`, `zoe`, `ethan`, `priya`, `omar`, `lily`, `sam`.
+- Parents, one per student: `parent` (Maya's) and `<student>_parent` for the rest, such as `leo_parent`.
+
+`python manage.py createsuperuser` gives you `/admin/`.
 
 Without a key the app runs in **demo mode** (header badge) with canned agent replies, so the UI always works.
 

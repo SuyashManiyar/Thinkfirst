@@ -24,8 +24,8 @@ class Flows(TestCase):
 
     def test_teacher_creates_and_assigns_homework(self):
         self.client.login(username="teacher", password="demo1234")
-        cls = Classroom.objects.get()
-        mat = Material.objects.get()
+        cls = Classroom.objects.get(join_code="BIO8P3")
+        mat = Material.objects.get(title="Photosynthesis")
         due = (timezone.now() + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
         r = self.client.post("/homework/new/", {"classroom": cls.id, "material": mat.id, "title": "Guided HW",
                                                 "kind": "concepts", "exam_mode": "written", "num_questions": 3, "due_at": due})
@@ -51,7 +51,7 @@ class Flows(TestCase):
         self.assertNotContains(page, "Test HW")
 
     def test_guided_concept_homework(self):
-        a = Assignment.objects.get(kind="concepts")
+        a = Assignment.objects.get(kind="concepts", classroom__join_code="BIO8P3")
         self.client.login(username="maya", password="demo1234")
         r = self.client.get(f"/homework/{a.id}/learn/", follow=True)
         s = StudySession.objects.get(student__username="maya", assignment=a)
@@ -82,7 +82,7 @@ class Flows(TestCase):
         self.assertEqual(self.client.get(f"/submissions/{sub.id}/").status_code, 403)
 
     def test_test_sheet_with_optional_learning(self):
-        a = Assignment.objects.get(title__contains="test sheet")
+        a = Assignment.objects.get(title="Photosynthesis check (test sheet)")
         self.client.login(username="leo", password="demo1234")
         self.client.get(f"/homework/{a.id}/learn/")
         s = StudySession.objects.get(student__username="leo")
@@ -113,7 +113,7 @@ class Flows(TestCase):
 
     def test_long_chat_context_is_compacted(self):
         from core.models import AgentRun
-        a = Assignment.objects.get(kind="concepts")
+        a = Assignment.objects.get(kind="concepts", classroom__join_code="BIO8P3")
         self.client.login(username="maya", password="demo1234")
         self.client.get(f"/homework/{a.id}/learn/")
         s = StudySession.objects.get(student__username="maya")
