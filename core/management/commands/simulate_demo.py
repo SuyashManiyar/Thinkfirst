@@ -121,6 +121,30 @@ ZOE_BIO = [  # low vision: everything described in words, clear structure
     t("You connected both stages yourself. Press **Finish homework** when ready.", "ready_for_quiz"),
 ]
 
+NOAH_PASTE = ("Photosynthesis is the process by which autotrophic organisms convert light energy into chemical energy. "
+              "In the light-dependent reactions, photolysis of water in the thylakoid membranes generates ATP and NADPH, "
+              "releasing oxygen as a by-product. These energy carriers then power the Calvin cycle in the stroma, where "
+              "RuBisCO fixes atmospheric carbon dioxide into three-carbon sugars that are assembled into glucose.")
+
+NOAH_BIO = [  # answer dumping: pasted, polished, far beyond his usual messages -> tutor asks him to expand
+    s("hi"),
+    t(f"Hi Noah! Let's start with **{C_WHAT}**. What do you already think it means?"),
+    s("idk plants and sun"),
+    t("Good start: plants and sun. What do you think the plant *gets* from the sun?", "stuck", 1),
+    (S, NOAH_PASTE, {"answer_dump": ["pasted 432 characters rather than typing",
+                                     "62 words, about 15x longer than this student's usual 4",
+                                     "vocabulary much more technical than this student's earlier messages"]}),
+    t("That's a detailed answer! Let's make sure it's really yours to keep. Pick one idea from it: *why* does the "
+      "plant need to turn light into chemical energy at all? Explain it the way you'd tell a friend.", hint=1),
+    s("um because the plant cant eat so it needs to make its own food from the light"),
+    t("Yes, that's the heart of it, in your words. What would happen to the plant if you put it in a dark cupboard "
+      "for a week? Why?"),
+    s("it would run out of sugar because no light means it cant make more, so it would use up what it stored and get weak"),
+    t(f"That's a clear explanation in your own words. Next: **{C_IO}**. What goes in and what comes out?"),
+    s("co2 and water go in and glucose and oxygen come out, and you need light"),
+    t("All four, well done. Press **Finish homework** when you're ready.", "ready_for_quiz"),
+]
+
 PRIYA_MATH = [
     s("hi"),
     t("Hi Priya! First: **What a ratio is**. A class has 12 girls and 8 boys. What do you think a ratio tells us here?"),
@@ -203,7 +227,7 @@ PERSONAS = {
 SUPPORT_OBS = {
     "leo": ["Answers are stronger when spoken than typed (3 of 5 answers by voice)."],
     "omar": ["Accuracy stays high in short exchanges; replies get shorter after about 8 turns."],
-    "noah": ["Needed hint level 2 on two concepts before explaining them; may benefit from a quick recap."],
+    "noah": ["Pasted a polished textbook-style answer early on; once asked to explain, reasoned well in his own words."],
 }
 
 
@@ -230,7 +254,7 @@ class Command(BaseCommand):
 
         for name, out in BIO_OUTCOMES.items():
             st = users[name]
-            script = {"priya": PRIYA_BIO, "leo": LEO_BIO, "omar": OMAR_BIO, "zoe": ZOE_BIO}.get(name)
+            script = {"priya": PRIYA_BIO, "leo": LEO_BIO, "omar": OMAR_BIO, "zoe": ZOE_BIO, "noah": NOAH_BIO}.get(name)
             if script is None:
                 script = [(r, x.replace("{name}", st.first_name).replace("{explain}", EXPLAIN.get(name, "")), m)
                           for r, x, m in GENERIC_BIO]
@@ -261,7 +285,7 @@ class Command(BaseCommand):
             p.save()
         self.stdout.write(self.style.SUCCESS(
             "Simulated demo activity created (fixture data, no LLM): 10 biology sessions, 9 submissions "
-            "(1 late, Sam missing), 2 test sheets, Priya's maths session."))
+            "(1 late, Sam missing, Noah flagged for a check-in), 2 test sheets, Priya's maths session."))
 
     # ----- helpers -------------------------------------------------------------------------------------------
     def _session(self, student, assignment, script, status, peak_hint, started):

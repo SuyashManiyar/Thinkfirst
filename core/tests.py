@@ -248,3 +248,39 @@ class OfflineFallback(TestCase):
              mock.patch.object(agent.client, "chat", side_effect=LLMError("429")):
             out = agent.run(material=mat)
         self.assertEqual([c["name"] for c in out["concepts"]], ["Alpha", "Beta", "Gamma"])
+
+
+@override_settings(LLM_MOCK="true")
+class AnswerDumping(TestCase):
+    def setUp(self):
+        call_command("seed_demo", stdout=open("/dev/null", "w"))
+
+    def test_pasted_answer_is_flagged_for_teacher_and_not_accepted(self):
+        from agents.integrity import answer_dump_signals
+        self.assertEqual(answer_dump_signals("plants make sugar from light so they can grow", ["hi", "idk"]), [])
+        a = Assignment.objects.get(kind="concepts", classroom__join_code="BIO8P3")
+        self.client.login(username="maya", password="demo1234")
+        self.client.get(f"/homework/{a.id}/learn/", follow=True)
+        s = StudySession.objects.get(student__username="maya", assignment=a)
+        chat(self.client, s.id, "hi")
+        chat(self.client, s.id, "plants and sun")
+        polished = ("Photosynthesis is the process by which autotrophic organisms convert light energy into chemical "
+                    "energy stored in glucose. In the light-dependent reactions in the thylakoid membranes, photolysis "
+                    "of water generates ATP and NADPH while oxygen is released, and the Calvin cycle fixes carbon "
+                    "dioxide using RuBisCO in the stroma to build three-carbon sugars that become glucose for growth.")
+        r = self.client.post(f"/session/{s.id}/chat/", json.dumps({"message": polished, "pasted_chars": len(polished)}),
+                             content_type="application/json").json()
+        self.assertIn("why", r["reply"].lower())
+        for word in ("cheat", "copied", "paste", "suspect"):
+            self.assertNotIn(word, r["reply"].lower())
+        s.refresh_from_db()
+        self.assertNotIn("understood", s.concept_status.values())
+        flagged = s.messages.get(content=polished)
+        self.assertTrue(flagged.meta["answer_dump"])
+        # the student's own pages never show the flag
+        self.client.post(f"/session/{s.id}/finish/")
+        sub = Submission.objects.get(assignment=a, student__username="maya")
+        self.assertNotContains(self.client.get(f"/submissions/{sub.id}/"), "Worth a conversation")
+        self.client.login(username="teacher", password="demo1234")
+        self.assertContains(self.client.get(f"/submissions/{sub.id}/"), "Worth a conversation")
+        self.assertContains(self.client.get(f"/classes/{a.classroom_id}/"), "check in")

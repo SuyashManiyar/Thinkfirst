@@ -36,6 +36,7 @@ function paintConcepts(st){ const items=document.querySelectorAll('#clist li'); 
 paintConcepts(JSON.parse(document.getElementById('cstatus').textContent));
 </script>{% if not readonly %}<script>
 const chat = document.getElementById('chat'), box = document.getElementById('msg'), send = document.getElementById('send');
+let pasted = 0; box.addEventListener('paste', e => { pasted += (e.clipboardData?.getData('text') || '').length; });
 chat.scrollTop = chat.scrollHeight;
 function esc(t){ const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
 function md(t){ return esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\n/g,'<br>'); }
@@ -44,7 +45,7 @@ document.getElementById('composer').addEventListener('submit', async e => {
   e.preventDefault(); const text = box.value.trim(); if(!text) return;
   add('student', text); box.value=''; send.disabled = true; const wait = add('tutor', '…thinking');
   try {
-    const r = await fetch("{% url 'session_chat' s.id %}", {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':TF.csrf()}, body: JSON.stringify({message:text})});
+    const r = await fetch("{% url 'session_chat' s.id %}", {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':TF.csrf()}, body: JSON.stringify({message:text, pasted_chars:pasted})}); pasted = 0;
     const d = await r.json(); wait.remove();
     if(d.error){ add('tutor', '⚠️ ' + d.error); }
     else { add('tutor', d.reply); TF.speak(d.reply);

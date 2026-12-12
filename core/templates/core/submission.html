@@ -16,6 +16,10 @@
   <p>{{ ev.summary }}</p>
   <h3>Concepts</h3>{% for c, v in ev.concept_scores.items %}<div class="metric"><div class="lbl"><span>{{ c }}</span><span>{% if v >= 0.7 %}Learned{% else %}In progress{% endif %} · {{ v|pct:1 }}%</span></div><div class="bar"><div style="width:{{ v|pct:1 }}%"></div></div></div>{% endfor %}
 </div>
+{% if dump_flags %}<div class="card"><h2 style="margin-top:0">Worth a conversation</h2>
+<p>{{ dump_flags|length }} answer{{ dump_flags|length|pluralize }} arrived polished without the student's own working:</p>
+<ul>{% for m in dump_flags %}<li><span class="muted">{{ m.created_at|date:"M j, g:i A" }}</span> · {{ m.meta.answer_dump|join:"; " }}<br><em>"{{ m.content|truncatewords:25 }}"</em></li>{% endfor %}</ul>
+<p class="muted">The tutor did not accept these as understanding and asked the student to expand in their own words (self-explanation, Chi et al. 1994), so the student still had to do the thinking. The student was not told about this flag. A flag is a reason to check in, not proof of copying.</p></div>{% endif %}
 {% if a.proctored and viewer_role == 'teacher' %}<div class="card"><h2 style="margin-top:0">Proctoring summary</h2>
 {% with i=sub.integrity %}{% if i.exempt %}<p>Exempt from the hands-visible check (set by teacher or parent).</p>
 {% elif not i.consent %}<p><span class="pill warn">camera declined</span> The student chose not to turn on the camera. Arrange an alternative check if needed.</p>
@@ -32,7 +36,7 @@
 {% if viewer_role == 'teacher' or sub.status == 'submitted' and viewer_role == 'student' %}<p class="muted">Answer key: {{ q.answer_key }}</p>{% endif %}</div>{% endfor %}</div>{% endif %}
 <div class="grid">
 <div class="card"><h2 style="margin-top:0">Learning conversation{{ sessions|length|pluralize }}</h2><p class="muted">Recorded so teachers and parents can see how the student reasoned.</p>
-{% for s in sessions %}<div class="chat" style="height:auto;max-height:60vh">{% for m in s.messages.all %}{% if not forloop.first or m.role != 'student' %}<div class="bubble {{ m.role }}">{{ m.content|markdownify }}{% if viewer_role == 'teacher' and m.meta.signal %}<div class="muted" style="font-size:.8em">signal: {{ m.meta.signal }} · hint {{ m.meta.hint_level }}</div>{% endif %}</div>{% endif %}{% endfor %}</div>
+{% for s in sessions %}<div class="chat" style="height:auto;max-height:60vh">{% for m in s.messages.all %}{% if not forloop.first or m.role != 'student' %}<div class="bubble {{ m.role }}">{{ m.content|markdownify }}{% if viewer_role == 'teacher' and m.meta.answer_dump %}<div class="muted" style="font-size:.8em"><span class="pill warn">check-in suggested</span> {{ m.meta.answer_dump|join:"; " }}</div>{% endif %}{% if viewer_role == 'teacher' and m.meta.signal %}<div class="muted" style="font-size:.8em">signal: {{ m.meta.signal }} · hint {{ m.meta.hint_level }}</div>{% endif %}</div>{% endif %}{% endfor %}</div>
 {% empty %}<p class="muted">The student went straight to the homework.</p>{% endfor %}</div>
 <div>{% include "core/_persona.html" %}
 {% if agent_runs %}<div class="card"><h2 style="margin-top:0">AI agent activity</h2><table><tr><th>Agent</th><th>Time</th><th>ms</th></tr>

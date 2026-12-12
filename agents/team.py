@@ -3,6 +3,7 @@ import json
 import re
 
 from .accommodations import support_block
+from .integrity import EXPAND_PROMPT
 from .harness import Agent, persona_block
 from .retrieval import overview, top_chunks
 
@@ -92,6 +93,7 @@ class Teacher(Agent):
                 f"RELEVANT EXCERPTS FROM THE MATERIAL:\n{excerpts}\n\n{persona_block(persona)}\n\n{hw}"
                 + (f"SUMMARY OF EARLIER PARTS OF THIS CONVERSATION:\n{memory}\n\n" if memory else "") +
                 f"CURRENT HINT LEVEL: {HINT_LADDER[hint_level]}\n\n"
+                + (EXPAND_PROMPT.format(reasons="; ".join(ctx["answer_dump"])) + "\n\n" if ctx.get("answer_dump") else "")
                 + ("WARNING: THE STUDENT IS ASKING YOU TO GIVE THE ANSWER OR EXPLAIN IT FOR THEM. Do not give it, "
                    "define it or explain it, not even partly. Acknowledge the feeling, then offer one much smaller "
                    "step from the material that they can answer themselves. Do not mark any concept understood.\n\n"
@@ -101,6 +103,9 @@ class Teacher(Agent):
     def mock(self, material, student_message, hint_level, history, assignment=None, **ctx):
         msg = student_message.lower()
         status = ctx.get("concept_status", {})
+        if ctx.get("answer_dump"):
+            return ("That's a detailed answer! Let's make sure it's really yours to keep. Pick the first step you wrote: "
+                    "*why* does it work? Explain it the way you'd tell a friend.\n[[signal: progressing]]")
         if assignment and assignment.is_guided and not assignment.is_practice:
             todo = [c for c in assignment.target_concepts if status.get(c) != "understood"]
             if not todo:

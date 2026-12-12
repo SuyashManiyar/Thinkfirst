@@ -14,6 +14,7 @@ from core.models import (Assignment, ChatMessage, ConceptProgress, Evaluation, M
 from django.conf import settings
 
 from .accommodations import scrub_labels
+from .integrity import answer_dump_signals
 from .team import Evaluator, HomeworkGenerator, Profiler, ReportGenerator, Summarizer, SyllabusExtractor, Teacher, explained_in_own_words
 
 
@@ -78,16 +79,20 @@ def publish(assignment: Assignment):
     assignment.save()
 
 
-def teach_turn(session: StudySession, student_message: str):
+def teach_turn(session: StudySession, student_message: str, pasted_chars: int = 0):
     compact_memory(session)
     history = list(session.messages.all())[session.summarized_count:]
     last_tutor = next((m.content for m in reversed(history) if m.role == "tutor"), "")
-    student_msg = ChatMessage.objects.create(session=session, role="student", content=student_message)
+    earlier = list(session.messages.filter(role="student").values_list("content", flat=True))
+    dump = answer_dump_signals(student_message, earlier, pasted_chars)
+    student_msg = ChatMessage.objects.create(session=session, role="student", content=student_message,
+                                             meta={"answer_dump": dump} if dump else {})
     try:
         raw = Teacher(session).run(material=session.material, persona=get_persona(session.student), history=history,
                                    memory=session.memory,
                                    student_message=student_message, hint_level=session.hint_level,
-                                   assignment=session.assignment, concept_status=session.concept_status)
+                                   assignment=session.assignment, concept_status=session.concept_status,
+                                   answer_dump=dump)
     except Exception:
         student_msg.delete()  # no orphaned question in the transcript if the model call fails; the student can resend
         raise
@@ -101,7 +106,7 @@ def teach_turn(session: StudySession, student_message: str):
             key = by_lower.get(name.lower())
             if not key or status.get(key) == "understood":  # never downgrade a concept already understood
                 continue
-            if st == "understood" and not explained_in_own_words(student_message, last_tutor):
+            if st == "understood" and (dump or not explained_in_own_words(student_message, last_tutor)):
                 st = "exploring"  # the student has to say it themselves; agreeing or asking is not enough
             status[key] = st
         session.concept_status = status

@@ -17,7 +17,7 @@ from agents.llm import LLMError
 from agents.accommodations import NEEDS
 
 from .forms import AccessibilityForm, LearningSupportForm, ClassroomForm, HomeworkForm, MaterialForm, SignupForm
-from .models import Assignment, Classroom, ConceptProgress, Material, Profile, StudySession, Submission
+from .models import Assignment, ChatMessage, Classroom, ConceptProgress, Material, Profile, StudySession, Submission
 
 
 # ---------- helpers ----------
@@ -147,6 +147,11 @@ def class_detail(request, pk):
     homework = list(c.assignments.filter(status=Assignment.PUBLISHED).select_related("material"))
     subs = {(s.assignment_id, s.student_id): s for s in
             Submission.objects.filter(assignment__in=homework).select_related("evaluation")}
+    flagged = set(ChatMessage.objects.filter(session__assignment__in=homework, role="student",
+                                             meta__has_key="answer_dump")
+                  .values_list("session__assignment_id", "session__student_id"))
+    for sub in subs.values():
+        sub.check_in = (sub.assignment_id, sub.student_id) in flagged
     grid = [(st, [subs.get((h.id, st.id)) for h in homework]) for st in students]
     # Class-wide concept mastery per material
     materials = list({h.material_id: h.material for h in homework}.values())
@@ -338,11 +343,16 @@ def session(request, pk):
 @require_POST
 def session_chat(request, pk):
     s = get_object_or_404(StudySession, pk=pk, student=request.user)
-    text = json.loads(request.body or "{}").get("message", "").strip()
+    payload = json.loads(request.body or "{}")
+    text = payload.get("message", "").strip()
+    try:
+        pasted = max(0, min(20000, int(payload.get("pasted_chars", 0) or 0)))
+    except (TypeError, ValueError):
+        pasted = 0
     if not text:
         return JsonResponse({"error": "Empty message"}, status=400)
     try:
-        msg, signal = orch.teach_turn(s, text[:4000])
+        msg, signal = orch.teach_turn(s, text[:4000], pasted_chars=pasted)
     except LLMError as e:
         return JsonResponse({"error": str(e)}, status=502)
     return JsonResponse({"reply": msg.content, "signal": signal, "hint_level": s.hint_level,
@@ -455,6 +465,8 @@ def submission(request, pk):
         "sub": sub, "a": sub.assignment, "ev": ev, "qa": qa, "sessions": sessions, "stats": stats,
         "viewer_role": role(request.user), "persona": orch.get_persona(sub.student),
         "agent_runs": sub.agent_runs.all() if role(request.user) == Profile.TEACHER else [],
+        "dump_flags": [m for se in sessions for m in se.messages.all() if m.meta.get("answer_dump")]
+        if role(request.user) == Profile.TEACHER else [],
     })
 
 
