@@ -193,7 +193,8 @@ def submit_homework(sub: Submission, answers=None):
                           teacher_report=rep.get("teacher_report", ""))
 
     upd = Profiler(submission=sub).run(persona=persona, evaluation=ev, material=a.material, transcript=tx)
-    for field in ["summary", "learning_preferences", "strengths", "misconceptions", "independence"]:
+    for field in ["summary", "learning_preferences", "strengths", "misconceptions", "independence",
+                  "support_observations"]:
         if field in upd:
             setattr(persona, field, upd[field])
     persona.save()

@@ -62,13 +62,13 @@ MATH_TEST = [
 # except Maya, whose parent keeps the original "parent" login.
 STUDENTS = [
     ("maya", "Maya", {}),
-    ("leo", "Leo", {"read_aloud": True, "large_text": True}),
+    ("leo", "Leo", {"read_aloud": True, "large_text": True, "learning_needs": ["dyslexia"]}),
     ("ava", "Ava", {"dyslexia_font": True}),
     ("noah", "Noah", {}),
-    ("zoe", "Zoe", {"large_text": True}),
+    ("zoe", "Zoe", {"large_text": True, "high_contrast": True, "learning_needs": ["low_vision"]}),
     ("ethan", "Ethan", {}),
-    ("priya", "Priya", {}),
-    ("omar", "Omar", {"read_aloud": True}),
+    ("priya", "Priya", {"learning_needs": ["dyscalculia"], "support_notes": "Gets anxious with big numbers."}),
+    ("omar", "Omar", {"read_aloud": True, "learning_needs": ["adhd"], "support_notes": "Works best in short bursts."}),
     ("lily", "Lily", {}),
     ("sam", "Sam", {"dyslexia_font": True}),
 ]
@@ -92,6 +92,10 @@ class Command(BaseCommand):
         students = []
         for username, first, extra in STUDENTS:
             student = mk(username, first, Profile.STUDENT, grade_level="Grade 8", **extra)
+            if extra.get("learning_needs") and not student.profile.learning_needs:  # older seeded DBs
+                for k, v in extra.items():
+                    setattr(student.profile, k, v)
+                student.profile.save()
             parent_username = "parent" if username == "maya" else f"{username}_parent"
             parent = mk(parent_username, f"{first}'s parent", Profile.PARENT)
             parent.profile.children.add(student)
@@ -146,4 +150,5 @@ class Command(BaseCommand):
             "Demo ready (password demo1234 for everyone).\n"
             "  Teachers: teacher (Biology, code BIO8P3), teacher2 (Math, code MATH8P5)\n"
             f"  Students (in both classes): {names}\n"
-            "  Parents: parent (Maya's), and <student>_parent for the others, e.g. leo_parent"))
+            "  Parents: parent (Maya's), and <student>_parent for the others, e.g. leo_parent\n"
+            "  Learning needs: leo (dyslexia), omar (ADHD), priya (dyscalculia), zoe (low vision)"))

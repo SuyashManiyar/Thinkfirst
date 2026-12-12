@@ -2,6 +2,7 @@
 import json
 import re
 
+from .accommodations import support_block
 from .harness import Agent, persona_block
 from .retrieval import overview, top_chunks
 
@@ -191,8 +192,9 @@ class Evaluator(Agent):
     temperature = 0.1
 
     def build_user_prompt(self, questions, answers, transcript, learning_stats, exam_mode, target_concepts=None, **ctx):
+        support = (support_block(self.submission.student, assess=True) + "\n\n") if self.submission else ""
         if target_concepts:
-            return ("GUIDED CONCEPT HOMEWORK. TARGET CONCEPTS: " + json.dumps(target_concepts)
+            return (support + "GUIDED CONCEPT HOMEWORK. TARGET CONCEPTS: " + json.dumps(target_concepts)
                     + f"\nTUTOR'S LIVE CONCEPT STATUS: {json.dumps(ctx.get('concept_status', {}))}"
                     + f"\nLEARNING ACTIVITY: {json.dumps(learning_stats)}\n\nLEARNING SESSION TRANSCRIPTS:\n{transcript[-9000:]}")
         qa = []
@@ -200,7 +202,7 @@ class Evaluator(Agent):
             qa.append(f"Q{i} [{q.get('type')}, concept: {q.get('concept')}] {q['question']}\nOptions: {q.get('options')}\n"
                       f"Answer key: {q.get('answer_key')}\nRubric: {q.get('rubric')}\n"
                       f"STUDENT ANSWER ({a.get('mode', 'written')}): {a.get('answer', '')}")
-        return (f"MODE: {exam_mode}. LEARNING ACTIVITY: {json.dumps(learning_stats)}\n\n"
+        return (f"{support}MODE: {exam_mode}. LEARNING ACTIVITY: {json.dumps(learning_stats)}\n\n"
                 "HOMEWORK:\n" + "\n\n".join(qa)
                 + f"\n\nLEARNING SESSION TRANSCRIPTS:\n{transcript[-5000:] or '(student went straight to homework)'}")
 

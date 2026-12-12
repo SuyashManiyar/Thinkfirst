@@ -28,6 +28,8 @@ Open http://127.0.0.1:8000 and log in (password `demo1234` for every account):
 
 `python manage.py createsuperuser` gives you `/admin/`.
 
+Learning support: leo (dyslexia), omar (ADHD), priya (dyscalculia) and zoe (low vision) have needs recorded, so the agents adapt for them. See [RESEARCH.md](RESEARCH.md) for every adaptation and its source.
+
 Without a key the app runs in **demo mode** (header badge) with canned agent replies, so the UI always works.
 
 ## LLM configuration (`.env`)

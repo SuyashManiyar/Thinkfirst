@@ -12,6 +12,10 @@ is assigned to a whole class, so it must be clear, accurate and age-appropriate.
 - Follow the teacher's instructions if given. If a student persona is given (self-study practice), target their
   weak concepts and misconceptions.
 - Each question gets an answer key and a rubric describing what a strong answer shows.
+- Universal design (CAST UDL): plain wording, short sentences, one task per question, no information that is only in
+  a picture, and no reading load beyond what the concept needs. This helps every student and costs nothing in rigour.
+- If a LEARNING SUPPORT section lists adaptations for this student (self-study practice), follow its assessment
+  adaptations. Keep the same thinking demand: change the presentation, never the concept being tested.
 
 ## Output
 Return only JSON:

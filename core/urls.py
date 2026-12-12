@@ -26,4 +26,5 @@ urlpatterns = [
     # shared
     path("submissions/<int:pk>/", views.submission, name="submission"),
     path("students/<int:user_id>/", views.student_detail, name="student_detail"),
+    path("students/<int:user_id>/support/", views.student_support, name="student_support"),
 ]

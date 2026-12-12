@@ -1,6 +1,7 @@
 {% extends "core/base.html" %}{% load tf %}{% block title %}Parent dashboard{% endblock %}
 {% block content %}{% for k in kids %}
 <h1>{{ k.child.first_name|default:k.child.username }}'s learning</h1>
+<p><a class="btn ghost" href="{% url 'student_support' k.child.id %}">Learning support settings</a></p>
 {% with ov=k.ov persona=k.persona %}{% include "core/_stats.html" %}
 <div class="grid"><div>
 <h2>What's on the syllabus, and what's been learned</h2>{% include "core/_syllabus.html" %}

@@ -100,4 +100,7 @@ def fit_budget(history, budget):
 
 
 def persona_block(persona):
-    return "STUDENT PERSONA (what we know about this learner):\n" + json.dumps(persona.as_context(), indent=2)
+    from .accommodations import support_block
+
+    return ("STUDENT PERSONA (what we know about this learner):\n" + json.dumps(persona.as_context(), indent=2)
+            + "\n\n" + support_block(persona.student))

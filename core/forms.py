@@ -80,3 +80,25 @@ class AccessibilityForm(forms.ModelForm):
         fields = ["large_text", "dyslexia_font", "high_contrast", "read_aloud"]
         labels = {"large_text": "Larger text", "dyslexia_font": "Dyslexia-friendly font",
                   "high_contrast": "High contrast", "read_aloud": "Read tutor replies aloud"}
+
+
+class LearningSupportForm(forms.ModelForm):
+    """Teachers and parents record a student's learning needs. The agents adapt using research-based methods."""
+
+    learning_needs = forms.MultipleChoiceField(choices=[], required=False, widget=forms.CheckboxSelectMultiple,
+                                               label="Learning needs")
+
+    class Meta:
+        model = Profile
+        fields = ["learning_needs", "support_notes", "read_aloud", "large_text", "high_contrast", "dyslexia_font"]
+        labels = {"support_notes": "Notes for the tutor (optional)", "read_aloud": "Read tutor replies aloud",
+                  "large_text": "Larger text", "high_contrast": "High contrast", "dyslexia_font": "Dyslexia-friendly font"}
+        help_texts = {"support_notes": "e.g. 'prefers to answer out loud', 'IEP: chunk long tasks'.",
+                      "dyslexia_font": "A student preference; research finds no reading benefit from special fonts."}
+        widgets = {"support_notes": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        from agents.accommodations import CHOICES
+
+        super().__init__(*args, **kwargs)
+        self.fields["learning_needs"].choices = CHOICES

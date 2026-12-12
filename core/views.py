@@ -14,7 +14,9 @@ from django.views.decorators.http import require_POST
 from agents import orchestrator as orch
 from agents.llm import LLMError
 
-from .forms import AccessibilityForm, ClassroomForm, HomeworkForm, MaterialForm, SignupForm
+from agents.accommodations import NEEDS
+
+from .forms import AccessibilityForm, LearningSupportForm, ClassroomForm, HomeworkForm, MaterialForm, SignupForm
 from .models import Assignment, Classroom, ConceptProgress, Material, Profile, StudySession, Submission
 
 
@@ -438,7 +440,24 @@ def student_detail(request, user_id):
         raise PermissionDenied
     return render(request, "core/student_detail.html", {
         "student": student, "ov": orch.student_overview(student), "persona": orch.get_persona(student),
-        "viewer_role": role(request.user)})
+        "viewer_role": role(request.user),
+        "support_labels": [NEEDS[n]["label"] for n in student.profile.learning_needs if n in NEEDS]})
+
+
+@login_required
+def student_support(request, user_id):
+    """Teacher or parent records learning needs; the agents then adapt (see agents/accommodations.py, RESEARCH.md)."""
+    student = get_object_or_404(User, pk=user_id, profile__role=Profile.STUDENT)
+    if role(request.user) not in (Profile.TEACHER, Profile.PARENT) or not can_view_student(request.user, student):
+        raise PermissionDenied
+    form = LearningSupportForm(request.POST or None, instance=student.profile)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Learning support saved. The tutor, quizzes and grading will adapt.")
+        return redirect("student_detail", user_id=student.id)
+    return render(request, "core/form_page.html", {
+        "form": form, "button": "Save",
+        "title": f"Learning support for {student.first_name or student.username}"})
 
 
 # =====================================================================

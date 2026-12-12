@@ -25,6 +25,9 @@ class Profile(models.Model):
     dyslexia_font = models.BooleanField(default=False)
     read_aloud = models.BooleanField(default=False)
     high_contrast = models.BooleanField(default=False)
+    # Set by a teacher or parent (never inferred by the AI). Keys from agents/accommodations.py NEEDS.
+    learning_needs = models.JSONField(default=list, blank=True)
+    support_notes = models.TextField(blank=True, default="")
 
     def __str__(self):
         return f"{self.user.username} ({self.role})"
@@ -51,13 +54,16 @@ class StudentPersona(models.Model):
     strengths = models.JSONField(default=list, blank=True)
     misconceptions = models.JSONField(default=list, blank=True)
     independence = models.FloatField(default=0.5)  # 0 = needs heavy hints, 1 = solves alone
+    # Profiler notes on observed patterns for a teacher/parent to review. Never a diagnosis; never turns on supports.
+    support_observations = models.JSONField(default=list, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def as_context(self):
         mastery = {c.concept: round(c.mastery, 2) for c in self.student.concept_progress.all()[:30]}
         return {"summary": self.summary, "learning_preferences": self.learning_preferences,
                 "strengths": self.strengths, "misconceptions": self.misconceptions,
-                "concept_mastery": mastery, "independence": self.independence}
+                "concept_mastery": mastery, "independence": self.independence,
+                "support_observations": self.support_observations}
 
 
 class Material(models.Model):

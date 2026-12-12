@@ -146,3 +146,27 @@ class OwnWordsCheck(TestCase):
         self.assertFalse(explained_in_own_words(tutor, tutor))
         self.assertTrue(explained_in_own_words(
             "It's like picking one number that sums up where most of the scores sit, like the average test score.", tutor))
+
+
+@override_settings(LLM_MOCK="true")
+class LearningSupport(TestCase):
+    def setUp(self):
+        call_command("seed_demo", stdout=open("/dev/null", "w"))
+
+    def test_needs_reach_the_prompt_and_adults_can_edit(self):
+        from django.contrib.auth.models import User
+        from agents.accommodations import support_block
+        priya, maya = User.objects.get(username="priya"), User.objects.get(username="maya")
+        self.assertIn("concrete-representational-abstract", support_block(priya))
+        self.assertIn("Witzel et al. 2003", support_block(priya))
+        self.assertNotIn("Recorded need", support_block(maya))  # universal design only
+        self.assertIn("arithmetic slip", support_block(priya, assess=True))
+        url = f"/students/{maya.id}/support/"
+        self.client.login(username="maya", password="demo1234")
+        self.assertEqual(self.client.get(url).status_code, 403)  # students can't edit their own needs
+        self.client.login(username="parent", password="demo1234")
+        self.client.post(url, {"learning_needs": ["adhd"], "support_notes": "short bursts"})
+        maya.profile.refresh_from_db()
+        self.assertEqual(maya.profile.learning_needs, ["adhd"])
+        self.client.login(username="leo_parent", password="demo1234")
+        self.assertEqual(self.client.get(url).status_code, 403)  # not their child
