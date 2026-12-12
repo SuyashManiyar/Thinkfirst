@@ -1,16 +1,212 @@
-{% extends "core/base.html" %}{% block title %}Learn by thinking{% endblock %}
+{% extends "core/base.html" %}{% load static %}{% block title %}AI that guides the thinking{% endblock %}
 {% block content %}
-<section class="hero">
-  <p class="tagline">ThinkFirst · AI that guides the thinking, never hands over the answer.</p>
-  <h1>An AI tutor that makes you think, not one that thinks for you.</h1>
-  <p class="stat">In a trial with nearly 1,000 high school students, an unrestricted ChatGPT-style tutor raised practice
-  scores by 48% but <strong>lowered exam scores by 17%</strong>. ThinkFirst is built the other way around.</p>
-  <p><a class="btn" href="{% url 'signup' %}">Get started</a> <a class="btn ghost" href="{% url 'login' %}">Log in</a></p>
-</section>
-<div class="grid">
-  <div class="card"><h2>Material Teacher</h2><p>Upload any material. A Socratic tutor guides you with questions and a hint ladder, and never just hands over the answer.</p></div>
-  <div class="card"><h2>Quiz Generator &amp; Evaluator</h2><p>Quizzes built from what you explored. The Evaluator scores your reasoning and problem solving, not only right answers. Written or oral.</p></div>
-  <div class="card"><h2>Reports</h2><p>Parents get a plain-language report with ideas to help at home. Teachers see transcripts, misconceptions and hint dependence.</p></div>
-  <div class="card"><h2>Built for every learner</h2><p>Read-aloud, voice answers, dyslexia-friendly font, large text and high contrast. A learner profile that adapts over time.</p></div>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap">
+<link rel="stylesheet" href="{% static 'core/landing.css' %}">
+
+<div class="lp">
+
+  <!-- HERO -->
+  <section class="lp-hero" aria-labelledby="hero-title">
+    <div class="lp-wrap lp-hero-grid">
+      <div class="lp-hero-copy">
+        <p class="lp-eyebrow"><span class="lp-dot" aria-hidden="true"></span> A Socratic AI tutor, grounded in your own material</p>
+        <h1 id="hero-title">AI that <em>guides the thinking</em>, never hands over the answer.</h1>
+        <p class="lp-lede">Upload any chapter, worksheet or notes. ThinkFirst tutors with questions and a hint ladder,
+          assesses <strong>how</strong> a student reasons, and reports to teachers and parents in plain language.</p>
+        <div class="lp-cta">
+          <a class="lp-btn lp-btn-primary" href="{% url 'signup' %}">Get started</a>
+          <a class="lp-btn lp-btn-ghost" href="{% url 'login' %}">Log in to the demo</a>
+        </div>
+        <ul class="lp-trust" aria-label="Highlights">
+          <li>Never gives the final answer</li>
+          <li>Written or oral assessment</li>
+          <li>Built for every learner</li>
+        </ul>
+      </div>
+
+      <figure class="lp-demo" aria-label="Example of a ThinkFirst tutoring exchange">
+        <div class="lp-demo-bar" aria-hidden="true"><i></i><i></i><i></i><span>Learn: how plants make food</span></div>
+        <div class="lp-demo-body">
+          <p class="lp-msg lp-msg-student">just tell me the answer</p>
+          <p class="lp-msg lp-msg-tutor">I won't hand it over, but let's get there together. Look at your notes: what
+            does a plant take <em>in</em> through its leaves? Air, or water?</p>
+          <p class="lp-msg lp-msg-student">air… carbon dioxide?</p>
+          <p class="lp-msg lp-msg-tutor">Yes! Now, in your own words: what does the plant need light <em>for</em>?</p>
+          <div class="lp-demo-foot">
+            <div class="lp-ladder"><span>Hint ladder</span><b class="on"></b><b class="on"></b><b></b><b></b></div>
+            <ul class="lp-checks" aria-label="Concept checklist">
+              <li class="done">Inputs of photosynthesis</li>
+              <li>Role of sunlight</li>
+            </ul>
+          </div>
+        </div>
+        <figcaption class="lp-sr">A student asks for the answer; the tutor declines kindly, asks a smaller question, and the concept checklist updates once the student explains it.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- UNPOPULAR OPINION -->
+  <section class="lp-opinion" aria-labelledby="opinion-title">
+    <div class="lp-wrap lp-narrow">
+      <p class="lp-kicker lp-kicker-light">An unpopular opinion</p>
+      <h2 id="opinion-title">The struggle is the point.</h2>
+      <p class="lp-big">School isn't about producing answers. It's about <strong>learning to think</strong>.
+        The effort of working something out is where cognitive development happens, and most AI built for students is
+        designed to remove exactly that effort.</p>
+      <p class="lp-big lp-dim">We think AI's job in the classroom is <strong>accessibility, not effortlessness</strong>:
+        to lower the barriers that stop a student from thinking, never to do the thinking for them.</p>
+    </div>
+  </section>
+
+  <!-- EVIDENCE -->
+  <section class="lp-evidence" aria-labelledby="evidence-title">
+    <div class="lp-wrap">
+      <div class="lp-head">
+        <p class="lp-kicker">The evidence</p>
+        <h2 id="evidence-title">Answers aren't learning.</h2>
+        <p>In a field experiment with nearly 1,000 high-school maths students, those given an unrestricted
+          ChatGPT-style tutor did better while they practised, then worse once the AI was taken away.</p>
+      </div>
+      <div class="lp-stats">
+        <div class="lp-stat lp-stat-up">
+          <p class="lp-num">+48%</p>
+          <p class="lp-stat-label">practice scores <span>with AI help</span></p>
+          <div class="lp-meter" aria-hidden="true"><div style="--v:.78"></div></div>
+        </div>
+        <div class="lp-stat lp-stat-down">
+          <p class="lp-num">−17%</p>
+          <p class="lp-stat-label">exam scores <span>once the AI was gone</span></p>
+          <div class="lp-meter" aria-hidden="true"><div style="--v:.38"></div></div>
+        </div>
+        <div class="lp-stat lp-stat-ours">
+          <p class="lp-stat-kicker">ThinkFirst's answer</p>
+          <p class="lp-stat-text">Build the tutor the other way around: guardrails first. The tutor never gives the
+            final answer, and a concept only counts once the student explains it in their own words.</p>
+        </div>
+      </div>
+      <p class="lp-cite">Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., &amp; Mariman, R. (2025).
+        Generative AI without guardrails can harm learning: Evidence from high school mathematics.
+        <em>PNAS, 122</em>(26). <a href="https://doi.org/10.1073/pnas.2422633122">doi.org/10.1073/pnas.2422633122</a></p>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="lp-how" aria-labelledby="how-title">
+    <div class="lp-wrap">
+      <div class="lp-head">
+        <p class="lp-kicker">How it works</p>
+        <h2 id="how-title">One loop, four people, no shortcuts.</h2>
+      </div>
+      <ol class="lp-flow">
+        <li>
+          <span class="lp-step">1</span>
+          <h3>Teacher</h3>
+          <p>Uploads a chapter. The AI drafts a plain-language syllabus of concepts. The teacher picks concepts, sets a
+            deadline and chooses written or oral. <em>The AI drafts, the teacher decides.</em></p>
+        </li>
+        <li>
+          <span class="lp-step">2</span>
+          <h3>Student</h3>
+          <p>Works through the material with a Socratic tutor: questions, analogies and a hint ladder, by typing or by
+            voice. Concepts turn green only when explained in their own words.</p>
+        </li>
+        <li>
+          <span class="lp-step">3</span>
+          <h3>Evaluator</h3>
+          <p>Scores the process, not just answers: understanding, reasoning, problem solving and
+            <strong>independence</strong> from hints, with the full transcript as evidence.</p>
+        </li>
+        <li>
+          <span class="lp-step">4</span>
+          <h3>Parent</h3>
+          <p>Sees what was learned and what is still in progress, homework done and on time, and a plain-language report
+            with ideas for helping at home.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- AGENTS -->
+  <section class="lp-agents" aria-labelledby="agents-title">
+    <div class="lp-wrap">
+      <div class="lp-head">
+        <p class="lp-kicker">Under the hood</p>
+        <h2 id="agents-title">A team of agents, one shared rule.</h2>
+        <p>Each agent has its own skill file and runs in a common harness with one principle:
+          <strong>never do the student's thinking for them</strong>. Everything is grounded in the uploaded material
+          and logged for teachers to audit.</p>
+      </div>
+      <ul class="lp-agent-grid">
+        <li><h3>Material Teacher</h3><p>Socratic tutor that guides with questions and a rising hint ladder, and kindly refuses to hand over answers.</p></li>
+        <li><h3>Syllabus Extractor</h3><p>Turns any upload into a checklist of plain-language concepts the teacher can pick from.</p></li>
+        <li><h3>Homework Generator</h3><p>Drafts quizzes and test sheets from the material and the student's session, for the teacher to edit.</p></li>
+        <li><h3>Evaluator</h3><p>Grades reasoning and problem solving with a transparent rubric, for written or oral answers.</p></li>
+        <li><h3>Profiler</h3><p>Keeps a learner persona: level, preferences and misconceptions, so the tutor adapts over time.</p></li>
+        <li><h3>Report Generator</h3><p>Writes teacher and parent reports in plain language, evidence first, then judgement.</p></li>
+        <li><h3>Summarizer</h3><p>Compresses long sessions into memory so context carries across every conversation.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ACCESSIBILITY -->
+  <section class="lp-access" aria-labelledby="access-title">
+    <div class="lp-wrap">
+      <div class="lp-head">
+        <p class="lp-kicker">Accessibility</p>
+        <h2 id="access-title">Remove the barrier, keep the rigour.</h2>
+        <p>Adaptations change <strong>how</strong> ThinkFirst teaches and assesses, never <strong>what</strong> a student
+          has to figure out. Every one is tagged with its source.</p>
+      </div>
+      <ul class="lp-access-grid">
+        <li><h3>Small steps for everyone</h3><p>One idea at a time, checking understanding after each.</p><p class="lp-src">Rosenshine 2012 · Sweller 1988</p></li>
+        <li><h3>Many ways in and out</h3><p>Plain language, multiple representations, typed or spoken answers.</p><p class="lp-src">CAST UDL 2024</p></li>
+        <li><h3>Read-aloud</h3><p>Text-to-speech of tutor replies and questions for students with reading difficulties.</p><p class="lp-src">Wood et al. 2018</p></li>
+        <li><h3>Spoken answers, fully counted</h3><p>Spelling and grammar never penalised when they aren't the skill being tested.</p><p class="lp-src">Sireci et al. 2005</p></li>
+        <li><h3>Focus support for ADHD</h3><p>Short replies with one question, clear mini-goals and immediate feedback.</p><p class="lp-src">DuPaul et al. 2012</p></li>
+        <li><h3>Concrete to abstract maths</h3><p>A CRA sequence and credit for right reasoning despite arithmetic slips.</p><p class="lp-src">Witzel et al. 2003 · Fuchs et al. 2021</p></li>
+        <li><h3>Low vision &amp; hearing</h3><p>Diagrams described in words, large text, high contrast; everything works in text.</p><p class="lp-src">CAST 2024 · Gernsbacher 2015</p></li>
+        <li><h3>Untimed homework</h3><p>No student is penalised for speed.</p><p class="lp-src">Sireci et al. 2005</p></li>
+      </ul>
+      <p class="lp-honest"><strong>What we deliberately don't claim:</strong> we offer a dyslexia-friendly font because
+        some students prefer it, but controlled research finds no reading benefit from such fonts (Wery &amp; Diliberto,
+        2017), so it's a preference, not an intervention. And the AI never diagnoses: needs are recorded by a teacher or parent.</p>
+    </div>
+  </section>
+
+  <!-- RESEARCH STRIP -->
+  <section class="lp-research" aria-labelledby="research-title">
+    <div class="lp-wrap">
+      <p class="lp-kicker">Grounded in research</p>
+      <h2 id="research-title" class="lp-sr">Grounded in research</h2>
+      <ul class="lp-refs">
+        <li><a href="https://doi.org/10.1073/pnas.2422633122">Bastani et al. 2025</a><span>PNAS · AI without guardrails</span></li>
+        <li><a href="https://www.aft.org/sites/default/files/media/2014/ae_spring2012.pdf">Rosenshine 2012</a><span>Principles of instruction</span></li>
+        <li><a href="https://doi.org/10.1207/s15516709cog1202_4">Sweller 1988</a><span>Cognitive load</span></li>
+        <li><a href="https://udlguidelines.cast.org/">CAST 2024</a><span>UDL Guidelines 3.0</span></li>
+        <li><a href="https://doi.org/10.1177/0022219416688170">Wood et al. 2018</a><span>Text-to-speech meta-analysis</span></li>
+        <li><a href="https://nceo.umn.edu/docs/onlinepubs/testaccommlitreview.pdf">Sireci et al. 2005</a><span>Test accommodations</span></li>
+        <li><a href="https://doi.org/10.1080/02796015.2012.12087496">DuPaul et al. 2012</a><span>ADHD interventions</span></li>
+        <li><a href="https://ies.ed.gov/ncee/wwc/PracticeGuide/26">Fuchs et al. 2021</a><span>IES maths practice guide</span></li>
+        <li><a href="https://doi.org/10.1007/s11881-016-0127-1">Wery &amp; Diliberto 2017</a><span>Dyslexia fonts</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CLOSING CTA -->
+  <section class="lp-close" aria-labelledby="close-title">
+    <div class="lp-wrap lp-narrow">
+      <h2 id="close-title">Let students do the thinking.<br>Let AI make it possible.</h2>
+      <div class="lp-cta lp-cta-center">
+        <a class="lp-btn lp-btn-light" href="{% url 'signup' %}">Create an account</a>
+        <a class="lp-btn lp-btn-outline-light" href="{% url 'login' %}">Log in</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="lp-foot"><div class="lp-wrap">
+    <span class="lp-brand">Think<span>First</span></span>
+    <span>AI that guides the thinking, never hands over the answer.</span>
+  </div></footer>
 </div>
 {% endblock %}
