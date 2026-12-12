@@ -7,10 +7,35 @@ from .retrieval import overview, top_chunks
 
 HINT_LADDER = {
     0: "Level 0 - ask an open guiding question.",
-    1: "Level 1 - give a narrower hint naming the concept or first step.",
-    2: "Level 2 - show a worked example of a similar (not identical) problem, then ask them to apply it.",
-    3: "Level 3 - walk through their problem step by step but leave the final step to them.",
+    1: "Level 1 - give a narrower hint naming where to look in the material or the first step.",
+    2: "Level 2 - give an analogy or a worked example of a different problem, then ask them to apply it.",
+    3: "Level 3 - break their problem into tiny steps and ask about each one; they say every key step.",
 }
+# Phrases that mean "give me the answer". Used to add a hard reminder to the prompt and to block the
+# "understood" status: a request for the answer is never a demonstration of understanding.
+ANSWER_REQUEST_RE = re.compile(
+    r"\b(just tell|tell me|you tell|give me|what'?s the answer|what is the answer|the answer|i give up|"
+    r"i don'?t know|idk|no idea|explain it to me|just explain|you explain|say it)\b", re.I)
+_WORD_RE = re.compile(r"[a-z0-9']+")
+
+
+def asks_for_answer(text):
+    return bool(ANSWER_REQUEST_RE.search(text or ""))
+
+
+def explained_in_own_words(student_message, tutor_reply=""):
+    """Cheap code-level check before a concept can be marked understood: the student must have written a real
+    explanation (not a give-up or an 'ok'), and not just copied the tutor's last message."""
+    words = _WORD_RE.findall((student_message or "").lower())
+    if len(words) < 8 or asks_for_answer(student_message):
+        return False
+    tutor = _WORD_RE.findall((tutor_reply or "").lower())
+    if tutor:
+        tutor_grams = {tuple(tutor[i:i + 4]) for i in range(len(tutor) - 3)}
+        grams = [tuple(words[i:i + 4]) for i in range(len(words) - 3)]
+        if grams and sum(g in tutor_grams for g in grams) / len(grams) > 0.5:
+            return False
+    return True
 SIGNAL_RE = re.compile(r"\[\[signal:\s*([^\]]+)\]\]", re.I)
 CONCEPT_RE = re.compile(r"\[\[concept:\s*([^|\]]+?)\s*\|\s*(exploring|understood)\s*\]\]", re.I)
 
@@ -65,7 +90,12 @@ class Teacher(Agent):
         return (f"MATERIAL TITLE: {material.title}\n{syllabus_block(material)}\n\n"
                 f"RELEVANT EXCERPTS FROM THE MATERIAL:\n{excerpts}\n\n{persona_block(persona)}\n\n{hw}"
                 + (f"SUMMARY OF EARLIER PARTS OF THIS CONVERSATION:\n{memory}\n\n" if memory else "") +
-                f"CURRENT HINT LEVEL: {HINT_LADDER[hint_level]}\n\nSTUDENT SAYS: {student_message}")
+                f"CURRENT HINT LEVEL: {HINT_LADDER[hint_level]}\n\n"
+                + ("WARNING: THE STUDENT IS ASKING YOU TO GIVE THE ANSWER OR EXPLAIN IT FOR THEM. Do not give it, "
+                   "define it or explain it, not even partly. Acknowledge the feeling, then offer one much smaller "
+                   "step from the material that they can answer themselves. Do not mark any concept understood.\n\n"
+                   if asks_for_answer(student_message) else "")
+                + f"STUDENT SAYS: {student_message}")
 
     def mock(self, material, student_message, hint_level, history, assignment=None, **ctx):
         msg = student_message.lower()

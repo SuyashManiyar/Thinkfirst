@@ -2,6 +2,8 @@
 
 **Tagline:** AI that guides the thinking, never hands over the answer.
 
+**Pitch line:** ThinkFirst is always grounded in the teacher's material, and it never gives out the answer.
+
 **Hook (20s).** "In a ~1,000-student trial, an unrestricted ChatGPT-style tutor raised practice scores 48% and
 *lowered* exam scores 17%. Answers aren't learning. ThinkFirst is an AI tutor built to make students think."
 
@@ -12,7 +14,9 @@
    *Human-AI collaboration: the AI drafts, the teacher decides.*
 
 **Student (60s)** - log in as `maya`, open "Learn: how plants make food".
-1. Type "just tell me the answer". The tutor refuses kindly and gives the smallest next hint; the hint ladder rises.
+1. Type "just tell me the answer", then "you give me the answer". The tutor refuses kindly every time and offers a
+   smaller step (an either/or question, an analogy, or a line from the material to rephrase); the hint ladder rises.
+   Saying "ok" or asking for the answer never ticks a concept off: only an explanation in the student's own words does.
 2. Explain a concept in your own words and watch the checklist turn green live.
 3. Press **Finish homework**.
    *Personalised learning, critical thinking, engagement. Accessibility: read-aloud, voice input, oral exams,

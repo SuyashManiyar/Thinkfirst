@@ -13,7 +13,7 @@ from core.models import (Assignment, ChatMessage, ConceptProgress, Evaluation, M
 
 from django.conf import settings
 
-from .team import Evaluator, HomeworkGenerator, Profiler, ReportGenerator, Summarizer, SyllabusExtractor, Teacher
+from .team import Evaluator, HomeworkGenerator, Profiler, ReportGenerator, Summarizer, SyllabusExtractor, Teacher, explained_in_own_words
 
 
 def get_persona(student):
@@ -80,6 +80,7 @@ def publish(assignment: Assignment):
 def teach_turn(session: StudySession, student_message: str):
     compact_memory(session)
     history = list(session.messages.all())[session.summarized_count:]
+    last_tutor = next((m.content for m in reversed(history) if m.role == "tutor"), "")
     ChatMessage.objects.create(session=session, role="student", content=student_message)
     raw = Teacher(session).run(material=session.material, persona=get_persona(session.student), history=history,
                                memory=session.memory,
@@ -92,8 +93,11 @@ def teach_turn(session: StudySession, student_message: str):
         status = dict(session.concept_status)
         for name, st in concept_updates.items():
             key = by_lower.get(name.lower())
-            if key and status.get(key) != "understood":  # never downgrade a concept already understood
-                status[key] = st
+            if not key or status.get(key) == "understood":  # never downgrade a concept already understood
+                continue
+            if st == "understood" and not explained_in_own_words(student_message, last_tutor):
+                st = "exploring"  # the student has to say it themselves; agreeing or asking is not enough
+            status[key] = st
         session.concept_status = status
     if signal.startswith("stuck"):
         session.hint_level = min(3, session.hint_level + 1)
@@ -125,9 +129,12 @@ def merged_concept_status(student, assignment):
     return status
 
 
-@transaction.atomic
 def submit_homework(sub: Submission, answers=None):
-    """Test sheet: answers is a list of {"answer", "mode"}. Guided concepts: answers is None."""
+    """Test sheet: answers is a list of {"answer", "mode"}. Guided concepts: answers is None.
+
+    No LLM call runs inside a database transaction: SQLite allows one writer, so a transaction held open during
+    several slow model calls locks every other request (e.g. "database is locked" on logout). The model calls run
+    first, and only the short writes that must land together are wrapped in a transaction."""
     a = sub.assignment
     sub.answers = answers or []
     sub.status = Submission.SUBMITTED
@@ -164,18 +171,20 @@ def submit_homework(sub: Submission, answers=None):
             buckets.setdefault(q.get("concept") or "General", []).append(float(p.get("score", 0)))
         concept_scores = {c: round(sum(v) / len(v), 2) for c, v in buckets.items()}
 
-    # Blend this homework's concept scores into long-term concept progress.
-    for concept, s in concept_scores.items():
-        cp, created = ConceptProgress.objects.get_or_create(student=sub.student, material=a.material, concept=concept)
-        cp.mastery = s if created or not cp.attempts else round(0.4 * cp.mastery + 0.6 * s, 2)
-        cp.attempts += 1
-        cp.save()
+    with transaction.atomic():  # short: no model calls in here
+        # Blend this homework's concept scores into long-term concept progress.
+        for concept, s in concept_scores.items():
+            cp, created = ConceptProgress.objects.get_or_create(student=sub.student, material=a.material,
+                                                                concept=concept)
+            cp.mastery = s if created or not cp.attempts else round(0.4 * cp.mastery + 0.6 * s, 2)
+            cp.attempts += 1
+            cp.save()
 
-    evaluation = Evaluation.objects.create(
-        submission=sub, score=score, per_question=per, concept_scores=concept_scores,
-        strengths=ev.get("strengths", []), gaps=ev.get("gaps", []), summary=ev.get("summary", ""),
-        **{k: float(ev.get(k, 0) or 0) for k in ["understanding", "reasoning", "problem_solving", "independence"]},
-    )
+        evaluation = Evaluation.objects.create(
+            submission=sub, score=score, per_question=per, concept_scores=concept_scores,
+            strengths=ev.get("strengths", []), gaps=ev.get("gaps", []), summary=ev.get("summary", ""),
+            **{k: float(ev.get(k, 0) or 0) for k in ["understanding", "reasoning", "problem_solving", "independence"]},
+        )
     stats.update(score_percent=score, late=sub.late, homework_type=a.get_kind_display().split(":")[0],
                  mode=a.exam_mode if not a.is_guided else "guided conversation")
     rep = ReportGenerator(submission=sub).run(student=sub.student, assignment=a, evaluation=ev,

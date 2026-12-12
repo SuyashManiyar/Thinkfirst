@@ -1,5 +1,6 @@
 """Provider-agnostic LLM client. Configure it in .env (see .env.example)."""
 import json
+import time
 import re
 from functools import lru_cache
 
@@ -36,10 +37,16 @@ class LLMClient:
         )
         if settings.LLM_REASONING_EFFORT:
             kwargs["reasoning_effort"] = settings.LLM_REASONING_EFFORT
-        try:
-            resp = self.client.chat.completions.create(**kwargs)
-        except Exception as exc:  # surface provider errors clearly in the UI
-            raise LLMError(f"LLM call failed: {exc}") from exc
+        for attempt in range(3):  # retry rate limits (429) and brief provider hiccups with a short backoff
+            try:
+                resp = self.client.chat.completions.create(**kwargs)
+                break
+            except Exception as exc:  # surface provider errors clearly in the UI
+                status = getattr(exc, "status_code", None)
+                if attempt < 2 and status in (429, 500, 502, 503, 504):
+                    time.sleep(2 + 4 * attempt)
+                    continue
+                raise LLMError(f"LLM call failed: {exc}") from exc
         return (resp.choices[0].message.content or "").strip()
 
 

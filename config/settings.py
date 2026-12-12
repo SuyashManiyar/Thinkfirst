@@ -55,6 +55,14 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
+        # WAL lets readers work while one request writes; timeout waits for a lock instead of failing at once;
+        # IMMEDIATE takes the write lock at the start of a transaction, avoiding mid-transaction upgrade deadlocks.
+        # (Tests use a separate in-memory database automatically.)
+        "OPTIONS": {
+            "timeout": 20,
+            "transaction_mode": "IMMEDIATE",
+            "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+        },
     }
 }
 

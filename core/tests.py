@@ -133,3 +133,16 @@ class Flows(TestCase):
         self.assertEqual(text, "Nice!")
         self.assertTrue(sig.startswith("misconception"))
         self.assertEqual(concepts, {"Limiting factors": "understood"})
+
+
+class OwnWordsCheck(TestCase):
+    def test_requests_and_copies_are_not_understanding(self):
+        from agents.team import asks_for_answer, explained_in_own_words
+        tutor = "Central tendency is a single number that describes the middle or typical value of a data set."
+        self.assertTrue(asks_for_answer("I don't know, you tell me"))
+        self.assertTrue(asks_for_answer("You give me the answer"))
+        self.assertFalse(explained_in_own_words("ok that makes sense", tutor))
+        self.assertFalse(explained_in_own_words("idk just tell me what central tendency means already please", tutor))
+        self.assertFalse(explained_in_own_words(tutor, tutor))
+        self.assertTrue(explained_in_own_words(
+            "It's like picking one number that sums up where most of the scores sit, like the average test score.", tutor))
