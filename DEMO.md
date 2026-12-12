@@ -12,10 +12,10 @@ to how students learn to think. School was never about asking you a question so 
 about making sure you learn to think, so you can solve the hard questions."
 
 "That isn't just my opinion. Students who struggle with a problem before being taught learn it more deeply
-(productive failure, Kapur 2008), and difficulties that make practice feel harder often improve long-term
+(productive failure, Kapur 2008; Sinha & Kapur 2021), and difficulties that make practice feel harder often improve long-term
 learning (desirable difficulties, Bjork 1994). And we now have evidence of what answer-giving AI does: in a randomized trial
 with about 1,000 high school students, an unrestricted ChatGPT-style tutor raised practice scores 48% and
-*lowered* exam scores 17% once it was taken away. A tutor with learning safeguards largely removed that harm
+*lowered* exam scores 17%, compared with students who never had it, once it was taken away. A tutor with learning safeguards largely removed that harm
 (Bastani et al. 2025)."
 
 "So I built ThinkFirst: AI that guides the thinking and never hands over the answer. AI's job in education is

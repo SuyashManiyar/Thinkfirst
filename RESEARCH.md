@@ -14,7 +14,7 @@ feel harder often improve long-term learning (Bjork, 1994).
 
 | Agent | Principle | How it shows up | Source |
 |---|---|---|---|
-| Material Teacher | Productive struggle before instruction | Student attempts first; tutor never hands over the answer | Kapur 2008; Bjork 1994 |
+| Material Teacher | Productive struggle before instruction | Student attempts first; tutor never hands over the answer | Kapur 2008; Sinha & Kapur 2021; Bjork 1994 |
 | Material Teacher | Scaffolding within the zone of proximal development, then fading | 4-step hint ladder that rises when stuck and falls when progressing | Wood, Bruner & Ross 1976; Vygotsky 1978 |
 | Material Teacher | Self-explanation | A concept counts only when the student explains it in their own words (enforced in code) | Chi et al. 1994 |
 | Material Teacher | Constructive and interactive engagement | Student generates ideas; tutor asks, doesn't lecture | Chi & Wylie 2014 |
@@ -58,20 +58,20 @@ and injected into the Material Teacher, Homework Generator and Evaluator prompts
 | Everyone | Untimed homework, so no student is penalised for speed | Sireci et al. 2005 |
 | Dyslexia | Low reading load: short paragraphs, bullets, key words in bold | Mayer & Moreno 2003; CAST 2024 |
 | Dyslexia | Read-aloud (text-to-speech) of tutor replies and questions | Wood et al. 2018 |
-| Dyslexia | Explicit, structured steps ("this step, then that") | Rosenshine 2012; Lyon et al. 2003 |
+| Dyslexia | Explicit, structured steps ("this step, then that") | Rosenshine 2012 |
 | Dyslexia | Spoken answers accepted fully; spelling and grammar never penalised | Sireci et al. 2005; CAST 2024 |
 | ADHD | Very short replies with exactly one question; one task per quiz item | Sweller 1988; Rosenshine 2012 |
 | ADHD | Clear mini-goals with progress ("Step 2 of 4") and immediate, specific feedback | DuPaul et al. 2012 |
 | ADHD | Offer a short movement break after a run of exchanges | CAST 2024 |
 | Dyscalculia | Concrete, then representational, then abstract (CRA) sequence | Witzel et al. 2003 |
 | Dyscalculia | Explicit, systematic instruction; student says their strategy aloud; visual representations | Gersten et al. 2009; Fuchs et al. 2021 |
-| Dyscalculia | Friendly numbers unless computation is the skill; credit right reasoning despite slips | Fuchs et al. 2021; Sireci et al. 2005 |
+| Dyscalculia | Friendly numbers unless computation is the skill; credit right reasoning despite slips | Sireci et al. 2005 |
 | Low vision | Every diagram, graph or table described in words; clear headings; large text, high contrast, read-aloud | CAST 2024; Wood et al. 2018 |
 | Deaf / hard of hearing | Everything works in text; oral homework can be typed; vocabulary defined in writing | CAST 2024; Gernsbacher 2015 |
 
-**What we deliberately do not claim.** ThinkFirst offers a dyslexia-friendly font because some students prefer it,
-but controlled research finds no reading benefit from such fonts (Wery & Diliberto, 2017), so it is presented as a
-preference, not an intervention.
+**What we deliberately do not claim.** ThinkFirst offers a dyslexia-friendly font as a personal
+display setting, but a controlled study of 12 students with dyslexia found that OpenDyslexic did not improve reading
+rate or accuracy (Wery & Diliberto, 2017), so it is presented as a preference, not an intervention.
 
 ## Demo data
 
@@ -90,7 +90,7 @@ progress markers and a break offer; Zoe gets every structure described in words.
 - Black, P., & Wiliam, D. (1998). Assessment and classroom learning. *Assessment in Education: Principles, Policy &
   Practice, 5*(1), 7–74. https://doi.org/10.1080/0969595980050102
 - Chi, M. T. H., de Leeuw, N., Chiu, M.-H., & LaVancher, C. (1994). Eliciting self-explanations improves understanding.
-  *Cognitive Science, 18*(3), 439–477.
+  *Cognitive Science, 18*(3), 439–477. https://doi.org/10.1207/s15516709cog1803_3
 - Chi, M. T. H., & Wylie, R. (2014). The ICAP framework: Linking cognitive engagement to active learning outcomes.
   *Educational Psychologist, 49*(4), 219–243. https://doi.org/10.1080/00461520.2014.965823
 - Hattie, J., & Timperley, H. (2007). The power of feedback. *Review of Educational Research, 77*(1), 81–112.
@@ -99,10 +99,13 @@ progress markers and a break offer; Zoe gets every structure described in words.
   https://doi.org/10.1080/07370000802212669
 - Renkl, A., & Atkinson, R. K. (2003). Structuring the transition from example study to problem solving in cognitive
   skill acquisition: A cognitive load perspective. *Educational Psychologist, 38*(1), 15–22.
+  https://doi.org/10.1207/S15326985EP3801_3
 - Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention.
   *Psychological Science, 17*(3), 249–255. https://doi.org/10.1111/j.1467-9280.2006.01693.x
+- Sinha, T., & Kapur, M. (2021). When problem solving followed by instruction works: Evidence for productive failure.
+  *Review of Educational Research, 91*(5), 761–798. https://doi.org/10.3102/00346543211019105
 - VanLehn, K. (2011). The relative effectiveness of human tutoring, intelligent tutoring systems, and other tutoring
-  systems. *Educational Psychologist, 46*(4), 197–221. https://eric.ed.gov/?id=EJ946764
+  systems. *Educational Psychologist, 46*(4), 197–221. https://doi.org/10.1080/00461520.2011.611369
 - Vygotsky, L. S. (1978). *Mind in society: The development of higher psychological processes*. Harvard University Press.
 - Wood, D., Bruner, J. S., & Ross, G. (1976). The role of tutoring in problem solving. *Journal of Child Psychology and
   Psychiatry, 17*(2), 89–100. https://doi.org/10.1111/j.1469-7610.1976.tb00381.x
@@ -118,23 +121,21 @@ progress markers and a break offer; Zoe gets every structure described in words.
   2*(1), 195–202. https://doi.org/10.1177/2372732215602130
 - Gersten, R., Chard, D. J., Jayanthi, M., Baker, S. K., Morphy, P., & Flojo, J. (2009). Mathematics instruction for
   students with learning disabilities: A meta-analysis of instructional components. *Review of Educational Research,
-  79*(3), 1202–1242. https://www.jstor.org/stable/40469093
-- Lyon, G. R., Shaywitz, S. E., & Shaywitz, B. A. (2003). A definition of dyslexia. *Annals of Dyslexia, 53*, 1–14.
-  https://doi.org/10.1007/s11881-003-0001-9
+  79*(3), 1202–1242. https://doi.org/10.3102/0034654309334431
 - Mayer, R. E., & Moreno, R. (2003). Nine ways to reduce cognitive load in multimedia learning. *Educational
   Psychologist, 38*(1), 43–52. https://doi.org/10.1207/S15326985EP3801_6
 - Rosenshine, B. (2012). Principles of instruction: Research-based strategies that all teachers should know.
   *American Educator, 36*(1), 12–19, 39. https://www.aft.org/sites/default/files/media/2014/ae_spring2012.pdf
 - Sireci, S. G., Scarpati, S. E., & Li, S. (2005). Test accommodations for students with disabilities: An analysis of
   the interaction hypothesis. *Review of Educational Research, 75*(4), 457–490.
-  Earlier version: https://nceo.umn.edu/docs/onlinepubs/testaccommlitreview.pdf
+  https://doi.org/10.3102/00346543075004457
 - Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. *Cognitive Science, 12*(2), 257–285.
   https://doi.org/10.1207/s15516709cog1202_4
 - Wery, J. J., & Diliberto, J. A. (2017). The effect of a specialized dyslexia font, OpenDyslexic, on reading rate and
   accuracy. *Annals of Dyslexia, 67*(2), 114–127. https://doi.org/10.1007/s11881-016-0127-1
 - Witzel, B. S., Mercer, C. D., & Miller, M. D. (2003). Teaching algebra to students with learning difficulties: An
   investigation of an explicit instruction model. *Learning Disabilities Research & Practice, 18*(2), 121–131.
-  https://www.ovid.com/journals/ldrap/abstract/00012204-200301820-00011~teaching-algebra-to-students-with-learning-difficulties-an
+  https://doi.org/10.1111/1540-5826.00068
 - Wood, S. G., Moxley, J. H., Tighe, E. L., & Wagner, R. K. (2018). Does use of text-to-speech and related read-aloud
   tools improve reading comprehension for students with reading disabilities? A meta-analysis. *Journal of Learning
   Disabilities, 51*(1), 73–84. https://doi.org/10.1177/0022219416688170

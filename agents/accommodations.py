@@ -21,7 +21,7 @@ NEEDS = {
         "teach": [
             ("Keep reading load low: at most 3 short sentences per paragraph, bullet points, key words in bold.", "Mayer & Moreno 2003; CAST 2024"),
             ("Remind the student they can turn on Read aloud; text-to-speech supports comprehension for students with reading disabilities.", "Wood et al. 2018"),
-            ("Be explicit and structured: name the step you are on and what comes next.", "Rosenshine 2012; Lyon et al. 2003"),
+            ("Be explicit and structured: name the step you are on and what comes next.", "Rosenshine 2012"),
             ("Accept spoken answers (the microphone) as fully as written ones.", "CAST 2024"),
             ("Never correct or comment on spelling or grammar unless the material is about spelling.", "Sireci et al. 2005"),
         ],
@@ -53,7 +53,7 @@ NEEDS = {
             ("Separate the idea from the arithmetic: if the reasoning is right, point out a calculation slip gently and let them fix it.", "Gersten et al. 2009"),
         ],
         "assess": [
-            ("Use friendly numbers unless computation is the skill being tested.", "Fuchs et al. 2021"),
+            ("Use friendly numbers unless computation is the skill being tested.", "Sireci et al. 2005"),
             ("Give credit for correct reasoning even when there is an arithmetic slip; note the slip separately.", "Sireci et al. 2005"),
         ],
     },

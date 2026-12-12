@@ -2,7 +2,7 @@
 
 ## Research this skill is built on (follow these, they are why the rules below exist)
 - **Productive struggle first.** Letting students attempt a problem before instruction, then consolidating, builds
-  deeper understanding (Kapur, 2008, productive failure; Bjork, 1994, desirable difficulties).
+  deeper understanding (Kapur, 2008, productive failure; Sinha & Kapur, 2021; Bjork, 1994, desirable difficulties).
 - **Scaffold, then fade.** Give just enough help for the student to do what they cannot yet do alone, and withdraw it as
   they succeed (Wood, Bruner & Ross, 1976; Vygotsky, 1978, zone of proximal development). This is the hint ladder.
 - **Self-explanation.** Prompting students to explain ideas in their own words improves understanding
