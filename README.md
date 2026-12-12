@@ -116,7 +116,55 @@ self-study practice, class joining, permissions, and context compaction on a lon
 
 See `DEMO.md` for a 3-minute demo script mapped to the judging focus areas.
 
-## After the hackathon
+## Roadmap
+
+### Understand handwriting and sketches
+Let students work with a tablet stylus, or photograph pen-and-paper work, so the tutor can read their working,
+diagrams and scribbles and aim its hint at the exact step that went off track. It still never gives the answer.
+
+The research is promising but mixed, so this will be offered as a choice and measured, not assumed to help:
+- Drawing your own representation is one of eight generative strategies that improve understanding
+  (Fiorella & Mayer, 2016).
+- In young children, practising handwriting builds letter-processing brain networks more than typing
+  (James & Engelhardt, 2012), and handwriting shows wider brain connectivity than typing in EEG (Askvik et al., 2020).
+- Longhand notes beat laptop notes in one study (Mueller & Oppenheimer, 2014), but a direct replication found no
+  reliable advantage (Morehead et al., 2019).
+
+References:
+- Askvik, E. O., van der Weel, F. R., & van der Meer, A. L. H. (2020). The importance of cursive handwriting over
+  typewriting for learning in the classroom: A high-density EEG study of 12-year-old children and young adults.
+  *Frontiers in Psychology, 11*, 1810. https://doi.org/10.3389/fpsyg.2020.01810
+- Fiorella, L., & Mayer, R. E. (2016). Eight ways to promote generative learning. *Educational Psychology Review,
+  28*(4), 717–741. https://doi.org/10.1007/s10648-015-9348-9
+- James, K. H., & Engelhardt, L. (2012). The effects of handwriting experience on functional brain development in
+  pre-literate children. *Trends in Neuroscience and Education, 1*(1), 32–42. https://pmc.ncbi.nlm.nih.gov/articles/PMC4274624/
+- Morehead, K., Dunlosky, J., & Rawson, K. A. (2019). How much mightier is the pen than the keyboard for note-taking?
+  A replication and extension of Mueller and Oppenheimer (2014). *Educational Psychology Review, 31*(3), 753–780.
+  https://doi.org/10.1007/s10648-019-09468-2
+- Mueller, P. A., & Oppenheimer, D. M. (2014). The pen is mightier than the keyboard: Advantages of longhand over
+  laptop note taking. *Psychological Science, 25*(6), 1159–1168. https://doi.org/10.1177/0956797614524581
+
+### Escalate to a video or a game, only when needed
+"Don't use a sword for what can be done with a needle." Hints and smaller steps come first. Only when a student is
+still stuck at the top of the hint ladder would ThinkFirst generate a short explainer video for that concept from the
+teacher's material, and then a learning game. The final step still belongs to the student.
+
+The evidence is promising but mixed, so this will be measured:
+- Across studies, digital games improved learning compared with non-game instruction (Clark, Tanner-Smith &
+  Killingsworth, 2016).
+- Serious games improved learning and retention, but were not more motivating than conventional instruction
+  (Wouters et al., 2013).
+- Video only helps when it keeps extra cognitive load low, such as narration with visuals and no decoration
+  (Mayer & Moreno, 2003; see RESEARCH.md).
+
+References:
+- Clark, D. B., Tanner-Smith, E. E., & Killingsworth, S. S. (2016). Digital games, design, and learning: A systematic
+  review and meta-analysis. *Review of Educational Research, 86*(1), 79–122. https://pmc.ncbi.nlm.nih.gov/articles/PMC4748544/
+- Wouters, P., van Nimwegen, C., van Oostendorp, H., & van der Spek, E. D. (2013). A meta-analysis of the cognitive and
+  motivational effects of serious games. *Journal of Educational Psychology, 105*(2), 249–265.
+  https://research-portal.uu.nl/en/publications/a-meta-analysis-of-the-cognitive-and-motivational-effects-of-seri/
+
+### After the hackathon
 Embedding retrieval, OCR for scanned PDFs, Google Classroom/LTI, emailed parent reports, multilingual tutoring,
 a classroom study comparing independence and exam outcomes against unrestricted AI help, and a privacy review for
 minors (COPPA/FERPA).
