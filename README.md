@@ -144,6 +144,26 @@ References:
 - Mueller, P. A., & Oppenheimer, D. M. (2014). The pen is mightier than the keyboard: Advantages of longhand over
   laptop note taking. *Psychological Science, 25*(6), 1159–1168. https://doi.org/10.1177/0956797614524581
 
+### Escalate to a video or a game, only when needed
+"Don't use a sword for what can be done with a needle." Hints and smaller steps come first. Only when a student is
+still stuck at the top of the hint ladder would ThinkFirst generate a short explainer video for that concept from the
+teacher's material, and then a learning game. The final step still belongs to the student.
+
+The evidence is promising but mixed, so this will be measured:
+- Across studies, digital games improved learning compared with non-game instruction (Clark, Tanner-Smith &
+  Killingsworth, 2016).
+- Serious games improved learning and retention, but were not more motivating than conventional instruction
+  (Wouters et al., 2013).
+- Video only helps when it keeps extra cognitive load low, such as narration with visuals and no decoration
+  (Mayer & Moreno, 2003; see RESEARCH.md).
+
+References:
+- Clark, D. B., Tanner-Smith, E. E., & Killingsworth, S. S. (2016). Digital games, design, and learning: A systematic
+  review and meta-analysis. *Review of Educational Research, 86*(1), 79–122. https://pmc.ncbi.nlm.nih.gov/articles/PMC4748544/
+- Wouters, P., van Nimwegen, C., van Oostendorp, H., & van der Spek, E. D. (2013). A meta-analysis of the cognitive and
+  motivational effects of serious games. *Journal of Educational Psychology, 105*(2), 249–265.
+  https://research-portal.uu.nl/en/publications/a-meta-analysis-of-the-cognitive-and-motivational-effects-of-seri/
+
 ### After the hackathon
 Embedding retrieval, OCR for scanned PDFs, Google Classroom/LTI, emailed parent reports, multilingual tutoring,
 a classroom study comparing independence and exam outcomes against unrestricted AI help, and a privacy review for
