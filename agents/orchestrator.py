@@ -82,11 +82,15 @@ def teach_turn(session: StudySession, student_message: str):
     compact_memory(session)
     history = list(session.messages.all())[session.summarized_count:]
     last_tutor = next((m.content for m in reversed(history) if m.role == "tutor"), "")
-    ChatMessage.objects.create(session=session, role="student", content=student_message)
-    raw = Teacher(session).run(material=session.material, persona=get_persona(session.student), history=history,
-                               memory=session.memory,
-                               student_message=student_message, hint_level=session.hint_level,
-                               assignment=session.assignment, concept_status=session.concept_status)
+    student_msg = ChatMessage.objects.create(session=session, role="student", content=student_message)
+    try:
+        raw = Teacher(session).run(material=session.material, persona=get_persona(session.student), history=history,
+                                   memory=session.memory,
+                                   student_message=student_message, hint_level=session.hint_level,
+                                   assignment=session.assignment, concept_status=session.concept_status)
+    except Exception:
+        student_msg.delete()  # no orphaned question in the transcript if the model call fails; the student can resend
+        raise
     reply, signal, concept_updates = Teacher.split_signal(raw)
     reply = scrub_labels(reply) or "Let's keep going. What do you think the next step is?"  # never show a need label
     a = session.assignment
