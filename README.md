@@ -8,6 +8,7 @@ Google Gemini. Built for the Applied AI in Education Hackathon.
 > In a trial with nearly 1,000 high school students, an unrestricted ChatGPT-style tutor raised practice scores
 > by 48% but lowered exam scores by 17%. ThinkFirst is built on the opposite principle: the effort of thinking is
 > what builds learning. AI is for accessibility, not effortlessness.
+<img width="999" height="567" alt="image" src="https://github.com/user-attachments/assets/85ca741c-8e69-4c72-a050-52ce46f6d82d" />
 
 ## Quick start
 
