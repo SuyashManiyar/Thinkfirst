@@ -1,11 +1,25 @@
 # ThinkFirst: 3-minute demo script
 
+Every research claim in this pitch is cited in [RESEARCH.md](RESEARCH.md).
+
 **Tagline:** AI that guides the thinking, never hands over the answer.
 
 **Pitch line:** ThinkFirst is always grounded in the teacher's material, and it never gives out the answer.
 
-**Hook (20s).** "In a ~1,000-student trial, an unrestricted ChatGPT-style tutor raised practice scores 48% and
-*lowered* exam scores 17%. Answers aren't learning. ThinkFirst is an AI tutor built to make students think."
+**Opening: an unpopular opinion (40s).**
+"I have an unpopular opinion about AI in education. Everyone sees what it can do. I'm scared of what it might do
+to how students learn to think. School was never about asking you a question so you could give an answer. It was
+about making sure you learn to think, so you can solve the hard questions."
+
+"That isn't just my opinion. Students who struggle with a problem before being taught learn it more deeply
+(productive failure, Kapur 2008), and difficulties that make practice feel harder often improve long-term
+learning (desirable difficulties, Bjork 1994). And we now have evidence of what answer-giving AI does: in a randomized trial
+with about 1,000 high school students, an unrestricted ChatGPT-style tutor raised practice scores 48% and
+*lowered* exam scores 17% once it was taken away. A tutor with learning safeguards largely removed that harm
+(Bastani et al. 2025)."
+
+"So I built ThinkFirst: AI that guides the thinking and never hands over the answer. AI's job in education is
+accessibility, not effortlessness: keep the struggle productive, and remove the barriers that aren't the point."
 
 **Teacher (45s)** - log in as `teacher`.
 1. Upload a chapter. The AI extracts a plain-language syllabus of concepts.
@@ -29,7 +43,7 @@ mastery, full transcript, misconceptions, AI activity log. *A new way to assess 
 **Parent (20s)** - log in as `parent`. Syllabus, concepts learned vs. in progress, homework done and on time,
 a plain-language report with "how you can help at home".
 
-**Close (15s).** "ThinkFirst: AI that guides the thinking, never hands over the answer. Every interaction is logged with a transparent rubric, so the claim 'it builds independent
+**Close (15s).** "Struggle is where thinking is built. ThinkFirst keeps the struggle and removes the barriers. Every interaction is logged with a transparent rubric, so the claim 'it builds independent
 thinking' can be tested in classrooms: compare independence and exam outcomes against unrestricted AI help.
 That's the evaluation framework we'd bring to the EVAL collaborative."
 
