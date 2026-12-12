@@ -129,6 +129,8 @@ class Command(BaseCommand):
                 "material": mat, "kind": Assignment.TEST, "status": Assignment.PUBLISHED, "published_at": now,
                 "exam_mode": Assignment.ORAL, "num_questions": 2, "questions": [TEST[0], TEST[2]],
                 "due_at": now + timedelta(days=5)})
+        # The oral check is the proctored final: explain the basics, then walk through a problem out loud.
+        Assignment.objects.filter(created_by=teacher, title="Photosynthesis oral check").update(proctored=True)
 
         math_text = (Path(settings.BASE_DIR) / "sample_materials" / "ratios.md").read_text()
         math_mat, _ = Material.objects.get_or_create(owner=teacher2, title="Ratios and proportions", defaults={

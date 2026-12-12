@@ -28,6 +28,8 @@ class Profile(models.Model):
     # Set by a teacher or parent (never inferred by the AI). Keys from agents/accommodations.py NEEDS.
     learning_needs = models.JSONField(default=list, blank=True)
     support_notes = models.TextField(blank=True, default="")
+    # Teacher/parent-set: skip the webcam hands-visible check (e.g. signs, uses an assistive device).
+    proctor_exempt = models.BooleanField(default=False)
 
     def __str__(self):
         return f"{self.user.username} ({self.role})"
@@ -102,6 +104,8 @@ class Assignment(models.Model):
     target_concepts = models.JSONField(default=list, blank=True)  # concept names for guided homework
     exam_mode = models.CharField(max_length=10, choices=EXAM_MODES, default=WRITTEN)
     num_questions = models.PositiveSmallIntegerField(default=5)
+    # Oral final with a webcam hands-visible check run on the student's device (nothing recorded or uploaded).
+    proctored = models.BooleanField(default=False)
     questions = models.JSONField(default=list, blank=True)  # [{question,type,options,answer_key,rubric,concept}]
     status = models.CharField(max_length=10, default=DRAFT, choices=[(DRAFT, "Draft"), (PUBLISHED, "Assigned")])
     due_at = models.DateTimeField(null=True, blank=True)
@@ -172,6 +176,8 @@ class Submission(models.Model):
     student = models.ForeignKey(User, on_delete=models.CASCADE, related_name="submissions")
     answers = models.JSONField(default=list, blank=True)  # [{"answer", "mode"}]
     status = models.CharField(max_length=12, default=IN_PROGRESS)
+    # Proctored oral finals only: a summary signal computed on the student's device. No video is stored or sent.
+    integrity = models.JSONField(default=dict, blank=True)
     started_at = models.DateTimeField(auto_now_add=True)
     submitted_at = models.DateTimeField(null=True, blank=True)
 

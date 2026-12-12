@@ -6,7 +6,27 @@
 {% if a.instructions %}<p>{{ a.instructions }}</p>{% endif %}
 {% if a.exam_mode == 'oral' %}<p class="muted">Oral homework: press <strong>Listen</strong> to hear each question, then <strong>Answer aloud</strong> and explain your thinking out loud. You can fix the transcript before submitting.</p>
 {% else %}<p class="muted">Explain your reasoning. You get credit for <em>how</em> you think, not just the final answer.</p>{% endif %}
-<form method="post" class="card" id="qform">{% csrf_token %}
+{% if a.proctored and not exempt %}
+<div class="card" id="proctor">
+  <h2 style="margin-top:0">Before you start: your oral final</h2>
+  <p>This is a spoken final. The tutor will read each question aloud, and you answer by talking it through: what you
+  think the idea means, then walk through the problem step by step. There's no rush, and you can think out loud.</p>
+  <p>To keep it fair for everyone, we'd like your camera on, with your hands resting in front of you (folded is fine)
+  while you speak. <strong>Nothing is recorded or sent anywhere.</strong> Your device only checks whether your hands
+  are in view and tells your teacher a simple summary, like "hands visible 95% of the time".</p>
+  <p class="muted">Need to use your hands to communicate, or use an assistive device? Ask your teacher or parent to
+  switch this check off for you. If you'd rather not use the camera, choose "Not now" and your teacher will know.</p>
+  <p class="row"><button type="button" class="btn" id="consentYes">Turn on camera and start</button>
+  <button type="button" class="btn ghost" id="consentNo">Not now</button></p>
+  <div id="camwrap" hidden style="display:flex;gap:16px;align-items:center;margin-top:8px">
+    <video id="cam" autoplay playsinline muted style="width:220px;border-radius:12px;transform:scaleX(-1);background:#222" aria-label="Your camera preview, not recorded"></video>
+    <div><p id="handstatus" class="pill">Starting the hand check…</p>
+    <p class="muted" style="font-size:.9em">Preview stays on your device. Click 🎤 to answer each question by voice.</p></div>
+  </div>
+</div>
+{% endif %}
+<form method="post" class="card" id="qform"{% if a.proctored and not exempt %} hidden{% endif %}>{% csrf_token %}
+{% if a.proctored %}<input type="hidden" name="integrity" id="integrity" value="{}">{% endif %}
 {% for q in a.questions %}<div class="q">
   <p><strong>Q{{ forloop.counter }}.</strong> <span class="qtext">{{ q.question }}</span></p>
   {% if q.options %}<ul class="opts">{% for o in q.options %}<li>{{ o }}</li>{% endfor %}</ul>{% endif %}
@@ -16,7 +36,44 @@
 </div>{% endfor %}
 <p style="margin-top:16px"><button class="btn" id="submitbtn">Submit homework</button></p></form>
 {% endblock %}
-{% block scripts %}<script>
+{% block scripts %}{% if a.proctored and not exempt %}<script type="module">
+// Proctoring runs entirely in this browser: frames go to an on-device hand detector and are then discarded.
+const state = {consent:false, detector:"unavailable", seen:0, samples:0, start:0, flags:[], lastSeen:0, lastWrist:null};
+const form = document.getElementById('qform'), status = document.getElementById('handstatus');
+const t = () => Math.round((performance.now() - state.start) / 1000);
+function flag(reason){ const last = state.flags[state.flags.length-1];
+  if(!last || last.reason !== reason || t() - last.t > 10) state.flags.push({t:t(), reason}); }
+function save(){ document.getElementById('integrity').value = JSON.stringify({consent:state.consent, detector:state.detector,
+  hands_visible_pct: state.samples ? 100*state.seen/state.samples : null, seconds: state.start ? t() : 0, flags: state.flags}); }
+function begin(){ document.getElementById('consentYes').style.display = document.getElementById('consentNo').style.display = 'none';
+  form.hidden = false; const first = form.querySelector('.listen'); if(first) first.click(); }
+document.getElementById('consentNo').onclick = () => { state.consent = false; save(); begin(); };
+document.getElementById('consentYes').onclick = async () => {
+  state.consent = true; state.start = performance.now(); save();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video:{width:320, height:240}, audio:false});
+    const video = document.getElementById('cam'); video.srcObject = stream; document.getElementById('camwrap').hidden = false;
+    begin();
+    const {FilesetResolver, HandLandmarker} = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+    const files = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    const hands = await HandLandmarker.createFromOptions(files, {numHands:2, runningMode:"VIDEO",
+      baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"}});
+    state.detector = "on-device"; state.lastSeen = performance.now();
+    setInterval(() => {
+      if(video.readyState < 2) return;
+      const r = hands.detectForVideo(video, performance.now()); state.samples++;
+      if(r.landmarks.length){ state.seen++; state.lastSeen = performance.now();
+        const w = r.landmarks[0][0]; if(state.lastWrist && Math.hypot(w.x-state.lastWrist.x, w.y-state.lastWrist.y) > 0.25) flag("large hand movement");
+        state.lastWrist = w; status.textContent = "✋ Hands in view, thanks!"; status.className = "pill";
+      } else { status.textContent = "Please rest your hands where the camera can see them"; status.className = "pill warn";
+        if(performance.now() - state.lastSeen > 5000) flag("hands out of view"); }
+      save();
+    }, 500);
+  } catch(e) { status.textContent = "Camera or hand check unavailable. You can still answer."; status.className = "pill warn";
+    begin(); save(); }
+};
+form.addEventListener('submit', save);
+</script>{% endif %}<script>
 document.getElementById('qform').addEventListener('submit', () => { const b=document.getElementById('submitbtn'); b.disabled=true; b.textContent='Evaluating your thinking…'; });
 document.querySelectorAll('.listen').forEach(btn => btn.onclick = () => {
   const q = btn.closest('.q'); const text = q.querySelector('.qtext').innerText + ' ' + Array.from(q.querySelectorAll('.opts li')).map(li=>li.innerText).join('. ');

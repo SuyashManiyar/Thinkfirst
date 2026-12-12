@@ -53,9 +53,11 @@ class MaterialForm(forms.ModelForm):
 class HomeworkForm(forms.ModelForm):
     class Meta:
         model = Assignment
-        fields = ["classroom", "material", "title", "kind", "instructions", "exam_mode", "num_questions", "due_at"]
+        fields = ["classroom", "material", "title", "kind", "instructions", "exam_mode", "proctored", "num_questions",
+                  "due_at"]
         labels = {"classroom": "Class", "material": "Learning material", "kind": "Homework type",
-                  "exam_mode": "Test sheet format", "num_questions": "Test sheet: number of questions", "due_at": "Deadline"}
+                  "exam_mode": "Test sheet format", "num_questions": "Test sheet: number of questions", "due_at": "Deadline",
+                  "proctored": "Proctored oral final: webcam hands-visible check (on the student's device, nothing recorded)"}
         help_texts = {"exam_mode": "Only for test sheets. Oral = the student hears the questions and answers by voice."}
         widgets = {
             "exam_mode": forms.RadioSelect,
@@ -90,10 +92,13 @@ class LearningSupportForm(forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ["learning_needs", "support_notes", "read_aloud", "large_text", "high_contrast", "dyslexia_font"]
-        labels = {"support_notes": "Notes for the tutor (optional)", "read_aloud": "Read tutor replies aloud",
+        fields = ["learning_needs", "support_notes", "proctor_exempt", "read_aloud", "large_text", "high_contrast",
+                  "dyslexia_font"]
+        labels = {"proctor_exempt": "Exempt from the hands-visible check in proctored oral finals",
+                  "support_notes": "Notes for the tutor (optional)", "read_aloud": "Read tutor replies aloud",
                   "large_text": "Larger text", "high_contrast": "High contrast", "dyslexia_font": "Dyslexia-friendly font"}
-        help_texts = {"support_notes": "e.g. 'prefers to answer out loud', 'IEP: chunk long tasks'.",
+        help_texts = {"proctor_exempt": "For students who sign, use their hands to communicate, or use an assistive device.",
+                      "support_notes": "e.g. 'prefers to answer out loud', 'IEP: chunk long tasks'.",
                       "dyslexia_font": "A student preference; research finds no reading benefit from special fonts."}
         widgets = {"support_notes": forms.Textarea(attrs={"rows": 3})}
 

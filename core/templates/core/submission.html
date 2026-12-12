@@ -16,6 +16,13 @@
   <p>{{ ev.summary }}</p>
   <h3>Concepts</h3>{% for c, v in ev.concept_scores.items %}<div class="metric"><div class="lbl"><span>{{ c }}</span><span>{% if v >= 0.7 %}Learned{% else %}In progress{% endif %} · {{ v|pct:1 }}%</span></div><div class="bar"><div style="width:{{ v|pct:1 }}%"></div></div></div>{% endfor %}
 </div>
+{% if a.proctored and viewer_role == 'teacher' %}<div class="card"><h2 style="margin-top:0">Proctoring summary</h2>
+{% with i=sub.integrity %}{% if i.exempt %}<p>Exempt from the hands-visible check (set by teacher or parent).</p>
+{% elif not i.consent %}<p><span class="pill warn">camera declined</span> The student chose not to turn on the camera. Arrange an alternative check if needed.</p>
+{% elif i.detector != 'on-device' %}<p>Camera was on, but the hand check could not load on this device.</p>
+{% else %}<p>Hands visible <strong>{{ i.hands_visible_pct|floatformat:0 }}%</strong> of {{ i.seconds }} s.
+{% if i.flags %}Flagged moments: {% for f in i.flags %}<span class="pill late">{{ f.t }}s · {{ f.reason }}</span> {% endfor %}{% else %}No flagged moments.{% endif %}</p>{% endif %}{% endwith %}
+<p class="muted">Computed on the student's device. No video was recorded or uploaded. A flag is a prompt to talk with the student, not proof of cheating.</p></div>{% endif %}
 {% if sub.report and viewer_role != 'student' %}<div class="card">{% if viewer_role == 'teacher' %}<h2 style="margin-top:0">Teacher report</h2>{{ sub.report.teacher_report|markdownify }}<details><summary>Parent report</summary>{{ sub.report.parent_report|markdownify }}</details>
 {% else %}<h2 style="margin-top:0">Report{% if viewer_role == 'parent' %} for you{% endif %}</h2>{{ sub.report.parent_report|markdownify }}{% endif %}</div>{% endif %}
 </div>{% endif %}

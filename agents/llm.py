@@ -43,7 +43,7 @@ class LLMClient:
                 break
             except Exception as exc:  # surface provider errors clearly in the UI
                 status = getattr(exc, "status_code", None)
-                if attempt < 2 and status in (429, 500, 502, 503, 504):
+                if (attempt < 2 and status in (500, 502, 503, 504)) or (attempt < 1 and status == 429):
                     time.sleep(2 + 4 * attempt)
                     continue
                 raise LLMError(f"LLM call failed: {exc}") from exc

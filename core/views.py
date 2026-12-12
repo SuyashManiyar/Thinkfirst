@@ -401,6 +401,8 @@ def homework_do(request, assignment_id):
     if request.method == "POST":
         answers = [{"answer": request.POST.get(f"q{i}", "").strip()[:4000],
                     "mode": request.POST.get(f"mode{i}", a.exam_mode)} for i in range(len(a.questions))]
+        if a.proctored:
+            sub.integrity = parse_integrity(request.POST.get("integrity", ""), request.user.profile.proctor_exempt)
         try:
             orch.submit_homework(sub, answers)
         except LLMError as e:
@@ -410,7 +412,30 @@ def homework_do(request, assignment_id):
             return redirect("homework_do", assignment_id=a.id)
         return redirect("submission", pk=sub.id)
     _, stats = orch.learning_stats(request.user, a)
-    return render(request, "core/student/homework_do.html", {"a": a, "stats": stats})
+    return render(request, "core/student/homework_do.html", {
+        "a": a, "stats": stats, "exempt": request.user.profile.proctor_exempt})
+
+
+def parse_integrity(raw, exempt):
+    """The browser sends only a summary it computed on-device. Keep a small, validated subset; never any media."""
+    if exempt:
+        return {"exempt": True}
+    try:
+        d = json.loads(raw or "{}")
+    except ValueError:
+        d = {}
+    flags = []
+    for f in (d.get("flags") or [])[:20]:
+        if isinstance(f, dict):
+            flags.append({"t": int(max(0, min(36000, float(f.get("t", 0) or 0)))), "reason": str(f.get("reason", ""))[:60]})
+    pct = d.get("hands_visible_pct")
+    return {
+        "consent": bool(d.get("consent")),
+        "detector": str(d.get("detector", ""))[:20],  # "on-device" or "unavailable"
+        "hands_visible_pct": None if pct is None else round(max(0.0, min(100.0, float(pct))), 1),
+        "seconds": int(max(0, min(36000, float(d.get("seconds", 0) or 0)))),
+        "flags": flags,
+    }
 
 
 # =====================================================================

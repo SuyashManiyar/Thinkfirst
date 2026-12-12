@@ -97,5 +97,7 @@ LLM_CONTEXT_BUDGET = int(os.getenv("LLM_CONTEXT_BUDGET", "12000"))
 CHAT_WINDOW = int(os.getenv("CHAT_WINDOW", "10"))
 # With no API key the agents run in mock mode so the UI can be demoed offline.
 LLM_MOCK = os.getenv("LLM_MOCK", "auto").lower()
+# If the provider fails (e.g. over quota), fall back to the offline agents instead of erroring. Logged as mocked.
+LLM_FALLBACK_TO_MOCK = os.getenv("LLM_FALLBACK_TO_MOCK", "true").lower() == "true"
 if LLM_API_KEY.startswith("your-"):
     LLM_API_KEY = ""

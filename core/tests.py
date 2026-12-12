@@ -201,3 +201,50 @@ class StudentsNeverSeeTheirLabel(TestCase):
         # code backstop strips any sentence naming a need from student-facing text
         self.assertEqual(scrub_labels("Nice work. Since you have dyslexia, I kept it short. Next step?"),
                          "Nice work. Next step?")
+
+
+@override_settings(LLM_MOCK="true")
+class ProctoredOralFinal(TestCase):
+    def setUp(self):
+        call_command("seed_demo", stdout=open("/dev/null", "w"))
+
+    def test_summary_only_teacher_sees_it_and_exemption(self):
+        from django.contrib.auth.models import User
+        from core.views import parse_integrity
+        a = Assignment.objects.get(title="Photosynthesis oral check")
+        self.assertTrue(a.proctored)
+        # only a validated summary is kept, never media
+        d = parse_integrity(json.dumps({"consent": True, "detector": "on-device", "hands_visible_pct": 140,
+                                        "seconds": 90, "flags": [{"t": 12, "reason": "hands out of view"}],
+                                        "video": "data:..."}), exempt=False)
+        self.assertEqual(d["hands_visible_pct"], 100.0)
+        self.assertNotIn("video", d)
+        self.assertEqual(parse_integrity("{}", exempt=True), {"exempt": True})
+        self.client.login(username="maya", password="demo1234")
+        page = self.client.get(f"/homework/{a.id}/do/").content.decode()
+        self.assertIn("Nothing is recorded or sent anywhere", page)
+        self.client.post(f"/homework/{a.id}/do/", {"q0": "From CO2 in the air", "q1": "Change one factor at a time",
+                                                   "integrity": json.dumps({"consent": True, "detector": "on-device",
+                                                                            "hands_visible_pct": 92, "seconds": 60})})
+        sub = Submission.objects.get(assignment=a, student__username="maya")
+        self.assertEqual(sub.status, "submitted")
+        self.assertNotContains(self.client.get(f"/submissions/{sub.id}/"), "Proctoring summary")
+        self.client.login(username="teacher", password="demo1234")
+        self.assertContains(self.client.get(f"/submissions/{sub.id}/"), "Hands visible")
+        # exempt student gets no camera step
+        leo = User.objects.get(username="leo"); leo.profile.proctor_exempt = True; leo.profile.save()
+        self.client.login(username="leo", password="demo1234")
+        self.assertNotIn("Turn on camera", self.client.get(f"/homework/{a.id}/do/").content.decode())
+
+
+class OfflineFallback(TestCase):
+    def test_agent_falls_back_when_provider_fails(self):
+        from unittest import mock
+        from agents.llm import LLMError
+        from agents.team import SyllabusExtractor
+        agent = SyllabusExtractor()
+        mat = type("M", (), {"title": "X", "text": "## Alpha\n## Beta\n## Gamma\n"})()
+        with mock.patch.object(agent.client, "mock", False), \
+             mock.patch.object(agent.client, "chat", side_effect=LLMError("429")):
+            out = agent.run(material=mat)
+        self.assertEqual([c["name"] for c in out["concepts"]], ["Alpha", "Beta", "Gamma"])
