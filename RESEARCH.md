@@ -24,6 +24,7 @@ feel harder often improve long-term learning (Bjork, 1994).
 | Homework Generator | Retrieval practice | Questions require recall and application, not recognition | Roediger & Karpicke 2006 |
 | Homework Generator, Evaluator, Syllabus | Formative assessment and shared learning intentions | Every question tagged to a plain-language concept; results show what to teach next | Black & Wiliam 1998 |
 | Profiler | Zone of proximal development | Tracks what the student does alone vs. with help | Vygotsky 1978; Wood, Bruner & Ross 1976 |
+| Report Generator | Autonomy-supportive parent involvement | Parent report ends with a dinner-table conversation: open questions where the child teaches the parent, a stuck prompt, and "don't give the answer" | Pomerantz, Moorman & Litwack 2007; Patall, Cooper & Robinson 2008; Chi et al. 1994 |
 
 ## Learning support
 
@@ -97,6 +98,8 @@ progress markers and a break offer; Zoe gets every structure described in words.
   https://doi.org/10.3102/003465430298487
 - Kapur, M. (2008). Productive failure. *Cognition and Instruction, 26*(3), 379–424.
   https://doi.org/10.1080/07370000802212669
+- Patall, E. A., Cooper, H., & Robinson, J. C. (2008). Parent involvement in homework: A research synthesis. *Review of Educational Research, 78*(4), 1039–1101.
+- Pomerantz, E. M., Moorman, E. A., & Litwack, S. D. (2007). The how, whom, and why of parents' involvement in children's academic lives: More is not always better. *Review of Educational Research, 77*(3), 373–410.
 - Renkl, A., & Atkinson, R. K. (2003). Structuring the transition from example study to problem solving in cognitive
   skill acquisition: A cognitive load perspective. *Educational Psychologist, 38*(1), 15–22.
   https://doi.org/10.1207/S15326985EP3801_3

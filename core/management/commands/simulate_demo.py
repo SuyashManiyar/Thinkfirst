@@ -319,11 +319,19 @@ class Command(BaseCommand):
         Report.objects.create(
             submission=sub,
             parent_report=(f"**What they studied:** how plants make food.\n\n**How they did:** {name} has learned "
-                           f"{', '.join(learned) or 'the first ideas'}. Still in progress: {', '.join(growing) or 'nothing'}.\n\n"
+                           f"{', '.join(c[0].lower() + c[1:] for c in learned) or 'the first ideas'}. Still in progress: {', '.join(c[0].lower() + c[1:] for c in growing) or 'nothing'}.\n\n"
                            f"**How they think:** {name} worked ideas out in their own words, with "
                            f"{'very little' if out['hint'] == 0 else 'some'} help from hints.\n\n"
-                           f"**How you can help at home:** ask {name}: *where does a tree's wood actually come from?* "
-                           "and let them explain."),
+                           f"**How you can help at home: a dinner-table conversation**\n\n"
+                           f"Five minutes is plenty. You don't need to know the answers; {name} is the teacher here.\n\n"
+                           f"- *\"A tree weighs tons. Where does all that wood actually come from?\"* (Most people say "
+                           "soil. Let them explain why it's mostly air.)\n"
+                           f"- *\"Teach me what a plant needs to make its own food.\"*\n"
+                           + (f"- *\"You're still working on {growing[0].lower()}. What part feels tricky?\"*\n" if growing else
+                              "- *\"Why do plants grow slower in winter?\"*\n") +
+                           "\n**If they get stuck:** ask *\"What do you think happens next?\"* and wait. "
+                           "Resist giving the answer; working it out is how it sticks.\n\n"
+                           "**Praise the explaining, not being right:** *\"I like how you worked that out.\"*"),
             teacher_report=(f"- Score {score:.0f}%{' (late)' if sub.late else ''}; peak hint level {out['hint']}\n"
                             f"- Learned: {', '.join(learned)}\n- Next: {', '.join(growing[:2])}"))
 
