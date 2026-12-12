@@ -28,7 +28,7 @@ Open http://127.0.0.1:8000 and log in (password `demo1234` for every account):
 
 `python manage.py createsuperuser` gives you `/admin/`.
 
-Learning support: leo (dyslexia), omar (ADHD), priya (dyscalculia) and zoe (low vision) have needs recorded, so the agents adapt for them. See [RESEARCH.md](RESEARCH.md) for every adaptation and its source.
+Learning support: leo (dyslexia), omar (ADHD) and zoe (low vision) have needs recorded, so the agents adapt for them. Only teachers and parents can see these; students never see a label. Run `python manage.py simulate_demo` after `seed_demo` to fill the dashboards with simulated (hand-written) activity. See [RESEARCH.md](RESEARCH.md) for every adaptation and its source.
 
 Without a key the app runs in **demo mode** (header badge) with canned agent replies, so the UI always works.
 

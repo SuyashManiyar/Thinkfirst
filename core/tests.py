@@ -156,11 +156,13 @@ class LearningSupport(TestCase):
     def test_needs_reach_the_prompt_and_adults_can_edit(self):
         from django.contrib.auth.models import User
         from agents.accommodations import support_block
-        priya, maya = User.objects.get(username="priya"), User.objects.get(username="maya")
-        self.assertIn("concrete-representational-abstract", support_block(priya))
-        self.assertIn("Witzel et al. 2003", support_block(priya))
+        omar, maya = User.objects.get(username="omar"), User.objects.get(username="maya")
+        self.assertIn("Step 2 of 4", support_block(omar))
+        self.assertIn("DuPaul et al. 2012", support_block(omar))
         self.assertNotIn("Recorded need", support_block(maya))  # universal design only
-        self.assertIn("arithmetic slip", support_block(priya, assess=True))
+        self.assertEqual(User.objects.get(username="priya").profile.learning_needs, [])
+        maya.profile.learning_needs = ["dyscalculia"]
+        self.assertIn("arithmetic slip", support_block(maya, assess=True))
         url = f"/students/{maya.id}/support/"
         self.client.login(username="maya", password="demo1234")
         self.assertEqual(self.client.get(url).status_code, 403)  # students can't edit their own needs
@@ -170,3 +172,32 @@ class LearningSupport(TestCase):
         self.assertEqual(maya.profile.learning_needs, ["adhd"])
         self.client.login(username="leo_parent", password="demo1234")
         self.assertEqual(self.client.get(url).status_code, 403)  # not their child
+
+
+@override_settings(LLM_MOCK="true")
+class StudentsNeverSeeTheirLabel(TestCase):
+    def setUp(self):
+        call_command("seed_demo", stdout=open("/dev/null", "w"))
+        call_command("simulate_demo", stdout=open("/dev/null", "w"))
+
+    def test_no_label_on_any_student_page(self):
+        import re
+        from django.contrib.auth.models import User
+        from agents.accommodations import NEEDS, scrub_labels
+        labels = re.compile(r"dyslexi|adhd|attention|low vision|deaf|hearing|learning support|patterns the ai noticed|"
+                            r"no supports|normal", re.I)
+        leo = User.objects.get(username="leo")
+        self.client.login(username="leo", password="demo1234")
+        pages = ["/dashboard/", f"/students/{leo.id}/"]
+        pages += [f"/session/{s.id}/" for s in leo.study_sessions.all()]
+        pages += [f"/submissions/{s.id}/" for s in leo.submissions.all()]
+        for url in pages:
+            html = self.client.get(url, follow=True).content.decode()
+            body = html[html.find("<main"):] if "<main" in html else html
+            self.assertIsNone(labels.search(re.sub(r"<[^>]+>", " ", body)), url)
+        # adults do see it
+        self.client.login(username="teacher", password="demo1234")
+        self.assertContains(self.client.get(f"/students/{leo.id}/"), NEEDS["dyslexia"]["label"])
+        # code backstop strips any sentence naming a need from student-facing text
+        self.assertEqual(scrub_labels("Nice work. Since you have dyslexia, I kept it short. Next step?"),
+                         "Nice work. Next step?")

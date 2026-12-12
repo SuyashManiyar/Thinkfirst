@@ -5,6 +5,7 @@ how the agents teach and assess. Every adaptation carries the short key of its s
 in RESEARCH.md. The Profiler never diagnoses: it can only note observed patterns for a teacher or parent to review,
 and those notes do not switch adaptations on.
 """
+import re
 
 # Applied to every student (Universal Design for Learning: design for the margins, and everyone benefits).
 UNIVERSAL = [
@@ -99,3 +100,19 @@ def support_block(student, assess=False):
     if notes:
         out.append(f"Notes from the teacher or parent: {notes}")
     return "\n".join(out)
+
+
+# Students must never learn they have been tagged. The prompts forbid it; this is the code-level backstop for any text
+# a student can see (tutor replies, their feedback, their learner profile): drop any sentence that names a need.
+LABEL_RE = re.compile(
+    r"\b(dyslexi\w*|adhd|attention[- ]deficit|dyscalcul\w*|low[- ]vision|visual(ly)? impair\w*|deaf\w*|"
+    r"hard[- ]of[- ]hearing|hearing (loss|impair\w*)|disabilit\w*|diagnos\w*|iep|504 plan|"
+    r"learning (need|support|difficult)\w*|special needs?)\b", re.I)
+_SENTENCE_RE = __import__("re").compile(r"(?<=[.!?])\s+|\n")
+
+
+def scrub_labels(text):
+    if not isinstance(text, str) or not LABEL_RE.search(text):
+        return text
+    parts = [p for p in _SENTENCE_RE.split(text) if p and not LABEL_RE.search(p)]
+    return " ".join(parts).strip()

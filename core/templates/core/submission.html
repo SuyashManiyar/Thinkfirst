@@ -16,7 +16,7 @@
   <p>{{ ev.summary }}</p>
   <h3>Concepts</h3>{% for c, v in ev.concept_scores.items %}<div class="metric"><div class="lbl"><span>{{ c }}</span><span>{% if v >= 0.7 %}Learned{% else %}In progress{% endif %} · {{ v|pct:1 }}%</span></div><div class="bar"><div style="width:{{ v|pct:1 }}%"></div></div></div>{% endfor %}
 </div>
-{% if sub.report %}<div class="card">{% if viewer_role == 'teacher' %}<h2 style="margin-top:0">Teacher report</h2>{{ sub.report.teacher_report|markdownify }}<details><summary>Parent report</summary>{{ sub.report.parent_report|markdownify }}</details>
+{% if sub.report and viewer_role != 'student' %}<div class="card">{% if viewer_role == 'teacher' %}<h2 style="margin-top:0">Teacher report</h2>{{ sub.report.teacher_report|markdownify }}<details><summary>Parent report</summary>{{ sub.report.parent_report|markdownify }}</details>
 {% else %}<h2 style="margin-top:0">Report{% if viewer_role == 'parent' %} for you{% endif %}</h2>{{ sub.report.parent_report|markdownify }}{% endif %}</div>{% endif %}
 </div>{% endif %}
 {% if qa and not a.is_guided or qa and a.is_practice %}<div class="card"><h2 style="margin-top:0">Answers &amp; feedback</h2>

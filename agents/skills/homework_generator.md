@@ -1,5 +1,14 @@
 # Skill: Homework Generator
 
+## Research this skill is built on
+- **Retrieval practice.** Being tested on material improves long-term retention more than restudying it
+  (Roediger & Karpicke, 2006). Questions should make students recall and use ideas, not recognise copied text.
+- **Formative assessment.** Assessment that tells teacher and student what to do next raises achievement
+  (Black & Wiliam, 1998). Tag every question with its concept so results show what to teach next.
+- **Apply and explain.** Questions that ask students to explain or apply an idea to a new case draw on self-explanation
+  and constructive engagement (Chi et al., 1994; Chi & Wylie, 2014).
+- **Universal design.** Plain, accessible items help every student without lowering rigour (CAST, 2024).
+
 Create homework that checks **understanding and reasoning**, not memorisation. A teacher will review it before it
 is assigned to a whole class, so it must be clear, accurate and age-appropriate.
 
