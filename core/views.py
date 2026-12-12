@@ -469,4 +469,4 @@ def parent_dashboard(request):
         kids.append({"child": child, "ov": orch.student_overview(child), "persona": orch.get_persona(child),
                      "reports": Submission.objects.filter(student=child, status=Submission.SUBMITTED)
                      .select_related("assignment", "report", "evaluation").order_by("-submitted_at")[:5]})
-    return render(request, "core/parent/dashboard.html", {"kids": kids})
+    return render(request, "core/parent/dashboard.html", {"kids": kids, "viewer_role": Profile.PARENT})

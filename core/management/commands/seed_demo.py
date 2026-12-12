@@ -67,7 +67,7 @@ STUDENTS = [
     ("noah", "Noah", {}),
     ("zoe", "Zoe", {"large_text": True, "high_contrast": True, "learning_needs": ["low_vision"]}),
     ("ethan", "Ethan", {}),
-    ("priya", "Priya", {"learning_needs": ["dyscalculia"], "support_notes": "Gets anxious with big numbers."}),
+    ("priya", "Priya", {}),
     ("omar", "Omar", {"read_aloud": True, "learning_needs": ["adhd"], "support_notes": "Works best in short bursts."}),
     ("lily", "Lily", {}),
     ("sam", "Sam", {"dyslexia_font": True}),
@@ -151,4 +151,4 @@ class Command(BaseCommand):
             "  Teachers: teacher (Biology, code BIO8P3), teacher2 (Math, code MATH8P5)\n"
             f"  Students (in both classes): {names}\n"
             "  Parents: parent (Maya's), and <student>_parent for the others, e.g. leo_parent\n"
-            "  Learning needs: leo (dyslexia), omar (ADHD), priya (dyscalculia), zoe (low vision)"))
+            "  Learning needs: leo (dyslexia), omar (ADHD), zoe (low vision)"))

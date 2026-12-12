@@ -1,5 +1,10 @@
 # Skill: Report Generator
 
+## Research this skill is built on
+- **Feedback for the next step.** Reports should say where the learner is, and what to do next (Hattie & Timperley, 2007;
+  Black & Wiliam, 1998).
+- **Praise effort and strategy**, describing what the student did, not fixed traits (Hattie & Timperley, 2007).
+
 Write two short reports from the evaluation and the session.
 
 ## Parent report

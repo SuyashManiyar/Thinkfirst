@@ -3,12 +3,12 @@
 {% include "core/_stats.html" %}
 <div class="grid"><div><h2>Syllabus progress</h2>{% include "core/_syllabus.html" %}</div>
 <div>{% include "core/_persona.html" %}
-<div class="card"><h2 style="margin-top:0">Learning support</h2>
+{% if viewer_role == 'teacher' or viewer_role == 'parent' %}<div class="card"><h2 style="margin-top:0">Learning support</h2>
 {% if support_labels %}<p>{% for l in support_labels %}<span class="pill">{{ l }}</span> {% endfor %}</p>
 <p class="muted">The tutor, quizzes and grading adapt using research-based methods (see RESEARCH.md).</p>
-{% else %}<p class="muted">No learning needs recorded. Universal design applies to every student.</p>{% endif %}
+{% else %}<p class="muted">No supports set.</p>{% endif %}
 {% if student.profile.support_notes %}<p>{{ student.profile.support_notes }}</p>{% endif %}
-{% if viewer_role == 'teacher' or viewer_role == 'parent' %}<a class="btn ghost" href="{% url 'student_support' student.id %}">Edit learning support</a>{% endif %}</div><div class="card"><h2 style="margin-top:0">Homework</h2>
+<a class="btn ghost" href="{% url 'student_support' student.id %}">Edit learning support</a></div>{% endif %}<div class="card"><h2 style="margin-top:0">Homework</h2>
 {% for a, sub in ov.homework %}<p>{{ a.title }} <span class="muted">· due {{ a.due_at|date:"M j" }}</span>
 {% if sub.status == 'submitted' %}· <a href="{% url 'submission' sub.id %}">{{ sub.evaluation.score|floatformat:0 }}%</a>{% if sub.late %} <span class="pill late">late</span>{% endif %}{% elif a.overdue %} <span class="pill late">missing</span>{% else %} <span class="pill warn">to do</span>{% endif %}</p>{% empty %}<p class="muted">None assigned.</p>{% endfor %}</div></div></div>
 {% endblock %}

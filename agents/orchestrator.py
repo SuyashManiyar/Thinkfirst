@@ -13,6 +13,7 @@ from core.models import (Assignment, ChatMessage, ConceptProgress, Evaluation, M
 
 from django.conf import settings
 
+from .accommodations import scrub_labels
 from .team import Evaluator, HomeworkGenerator, Profiler, ReportGenerator, Summarizer, SyllabusExtractor, Teacher, explained_in_own_words
 
 
@@ -87,6 +88,7 @@ def teach_turn(session: StudySession, student_message: str):
                                student_message=student_message, hint_level=session.hint_level,
                                assignment=session.assignment, concept_status=session.concept_status)
     reply, signal, concept_updates = Teacher.split_signal(raw)
+    reply = scrub_labels(reply) or "Let's keep going. What do you think the next step is?"  # never show a need label
     a = session.assignment
     if a and a.is_guided and concept_updates:
         by_lower = {c.lower(): c for c in a.target_concepts}
@@ -180,9 +182,11 @@ def submit_homework(sub: Submission, answers=None):
             cp.attempts += 1
             cp.save()
 
+        per = [{**p, "feedback": scrub_labels(p.get("feedback", ""))} if isinstance(p, dict) else p for p in per]
         evaluation = Evaluation.objects.create(
             submission=sub, score=score, per_question=per, concept_scores=concept_scores,
-            strengths=ev.get("strengths", []), gaps=ev.get("gaps", []), summary=ev.get("summary", ""),
+            strengths=[scrub_labels(x) for x in ev.get("strengths", [])],
+            gaps=[scrub_labels(x) for x in ev.get("gaps", [])], summary=scrub_labels(ev.get("summary", "")),
             **{k: float(ev.get(k, 0) or 0) for k in ["understanding", "reasoning", "problem_solving", "independence"]},
         )
     stats.update(score_percent=score, late=sub.late, homework_type=a.get_kind_display().split(":")[0],
@@ -196,7 +200,10 @@ def submit_homework(sub: Submission, answers=None):
     for field in ["summary", "learning_preferences", "strengths", "misconceptions", "independence",
                   "support_observations"]:
         if field in upd:
-            setattr(persona, field, upd[field])
+            val = upd[field]
+            if field in ("summary", "learning_preferences", "strengths", "misconceptions"):  # the student sees these
+                val = [scrub_labels(v) for v in val] if isinstance(val, list) else scrub_labels(val)
+            setattr(persona, field, val)
     persona.save()
     return evaluation
 

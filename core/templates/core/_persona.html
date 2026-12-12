@@ -3,5 +3,5 @@
 {% if persona.strengths %}<p><strong>Strengths:</strong> {{ persona.strengths|join:", " }}</p>{% endif %}
 {% if persona.misconceptions %}<p><strong>Working on:</strong> {{ persona.misconceptions|join:", " }}</p>{% endif %}
 {% if persona.learning_preferences %}<p><strong>Learns best with:</strong> {{ persona.learning_preferences|join:", " }}</p>{% endif %}
-{% if persona.support_observations %}<p><strong>Patterns the AI noticed</strong> <span class="muted">(for an adult to review, not a diagnosis):</span> {{ persona.support_observations|join:"; " }}</p>{% endif %}
+{% if persona.support_observations %}{% if viewer_role == 'teacher' or viewer_role == 'parent' %}<p><strong>Patterns the AI noticed</strong> <span class="muted">(for an adult to review, not a diagnosis):</span> {{ persona.support_observations|join:"; " }}</p>{% endif %}{% endif %}
 <p class="muted">Independence: {% widthratio persona.independence 1 100 %}% · updated {{ persona.updated_at|timesince }} ago</p></div>

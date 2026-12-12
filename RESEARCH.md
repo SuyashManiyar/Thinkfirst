@@ -1,4 +1,31 @@
-# Research behind ThinkFirst's learning support
+# Research behind ThinkFirst
+
+Every agent's skill file (`agents/skills/*.md`, sent to the model as its system prompt) opens with a short
+"Research this skill is built on" section citing the sources below. Only cited sources are used.
+
+## Why ThinkFirst exists
+
+In a field experiment with about 1,000 high school maths students, unrestricted GPT-4 access raised practice
+performance, but students then did worse on their own (17% lower grades). A tutor with learning safeguards largely
+removed that harm (Bastani et al., 2025). Learning comes from the learner's own effort: difficulties that make practice
+feel harder often improve long-term learning (Bjork, 1994).
+
+## Pedagogy each agent follows
+
+| Agent | Principle | How it shows up | Source |
+|---|---|---|---|
+| Material Teacher | Productive struggle before instruction | Student attempts first; tutor never hands over the answer | Kapur 2008; Bjork 1994 |
+| Material Teacher | Scaffolding within the zone of proximal development, then fading | 4-step hint ladder that rises when stuck and falls when progressing | Wood, Bruner & Ross 1976; Vygotsky 1978 |
+| Material Teacher | Self-explanation | A concept counts only when the student explains it in their own words (enforced in code) | Chi et al. 1994 |
+| Material Teacher | Constructive and interactive engagement | Student generates ideas; tutor asks, doesn't lecture | Chi & Wylie 2014 |
+| Material Teacher | Step-level tutoring | One small reasoning step per turn | VanLehn 2011 |
+| Material Teacher | Worked examples, faded | At hint level 2 only: an example of a *different* problem | Sweller 1988; Renkl & Atkinson 2003 |
+| Material Teacher, Evaluator, Reports | Feedback about task and process, aimed at the next step | Specific feedback; "what to think about next" | Hattie & Timperley 2007 |
+| Homework Generator | Retrieval practice | Questions require recall and application, not recognition | Roediger & Karpicke 2006 |
+| Homework Generator, Evaluator, Syllabus | Formative assessment and shared learning intentions | Every question tagged to a plain-language concept; results show what to teach next | Black & Wiliam 1998 |
+| Profiler | Zone of proximal development | Tracks what the student does alone vs. with help | Vygotsky 1978; Wood, Bruner & Ross 1976 |
+
+## Learning support
 
 ThinkFirst adapts **how** it teaches and assesses for students with learning needs, never **what** they have to
 figure out. Every adaptation below is in [`agents/accommodations.py`](agents/accommodations.py), tagged with its source,
@@ -8,7 +35,11 @@ and injected into the Material Teacher, Homework Generator and Evaluator prompts
 
 - **A teacher or parent records needs** on the student's page (*Edit learning support*): dyslexia / reading difficulty,
   ADHD / attention, dyscalculia / maths difficulty, low vision, deaf / hard of hearing, plus free-text notes
-  (for example from an IEP). Students cannot set or see these labels.
+  (for example from an IEP). There is no "normal" label: a student without needs simply has no supports set.
+- **Students never learn they have been tagged.** Labels, notes and the Profiler's observations appear only on teacher
+  and parent views. The prompts forbid mentioning a need, and as a code-level backstop every student-visible text
+  (tutor replies, feedback, the learner profile) has any sentence naming a need removed (`scrub_labels`). A test logs in
+  as a tagged student and checks every page they can open.
 - **The AI never diagnoses.** The Profiler may note *observed patterns with evidence* ("reasoning is right but
   arithmetic slips are frequent") for an adult to review. Those notes never switch adaptations on.
 - **Universal design for everyone.** Students with no recorded need still get the UDL basics: small steps, plain
@@ -42,7 +73,39 @@ and injected into the Material Teacher, Homework Generator and Evaluator prompts
 but controlled research finds no reading benefit from such fonts (Wery & Diliberto, 2017), so it is presented as a
 preference, not an intervention.
 
+## Demo data
+
+`python manage.py simulate_demo` fills the dashboards with **simulated, hand-written fixture data** (no model output, no
+real students). Its transcripts illustrate the methods above: Priya (no supports set) asks for the answer and is guided
+by the hint ladder and a piece of evidence; Leo gets chunked text, bold key words and read-aloud; Omar gets short steps,
+progress markers and a break offer; Zoe gets every structure described in words.
+
 ## References
+
+- Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., & Mariman, R. (2025). Generative AI without guardrails can
+  harm learning: Evidence from high school mathematics. *Proceedings of the National Academy of Sciences, 122*(26),
+  e2422633122. https://doi.org/10.1073/pnas.2422633122
+- Bjork, R. A. (1994). Memory and metamemory considerations in the training of human beings. In J. Metcalfe &
+  A. Shimamura (Eds.), *Metacognition: Knowing about knowing* (pp. 185–205). MIT Press.
+- Black, P., & Wiliam, D. (1998). Assessment and classroom learning. *Assessment in Education: Principles, Policy &
+  Practice, 5*(1), 7–74. https://doi.org/10.1080/0969595980050102
+- Chi, M. T. H., de Leeuw, N., Chiu, M.-H., & LaVancher, C. (1994). Eliciting self-explanations improves understanding.
+  *Cognitive Science, 18*(3), 439–477.
+- Chi, M. T. H., & Wylie, R. (2014). The ICAP framework: Linking cognitive engagement to active learning outcomes.
+  *Educational Psychologist, 49*(4), 219–243. https://doi.org/10.1080/00461520.2014.965823
+- Hattie, J., & Timperley, H. (2007). The power of feedback. *Review of Educational Research, 77*(1), 81–112.
+  https://doi.org/10.3102/003465430298487
+- Kapur, M. (2008). Productive failure. *Cognition and Instruction, 26*(3), 379–424.
+  https://doi.org/10.1080/07370000802212669
+- Renkl, A., & Atkinson, R. K. (2003). Structuring the transition from example study to problem solving in cognitive
+  skill acquisition: A cognitive load perspective. *Educational Psychologist, 38*(1), 15–22.
+- Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention.
+  *Psychological Science, 17*(3), 249–255. https://doi.org/10.1111/j.1467-9280.2006.01693.x
+- VanLehn, K. (2011). The relative effectiveness of human tutoring, intelligent tutoring systems, and other tutoring
+  systems. *Educational Psychologist, 46*(4), 197–221. https://eric.ed.gov/?id=EJ946764
+- Vygotsky, L. S. (1978). *Mind in society: The development of higher psychological processes*. Harvard University Press.
+- Wood, D., Bruner, J. S., & Ross, G. (1976). The role of tutoring in problem solving. *Journal of Child Psychology and
+  Psychiatry, 17*(2), 89–100. https://doi.org/10.1111/j.1469-7610.1976.tb00381.x
 
 - CAST. (2024). *Universal Design for Learning Guidelines version 3.0*. https://udlguidelines.cast.org/
 - DuPaul, G. J., Eckert, T. L., & Vilardo, B. (2012). The effects of school-based interventions for attention deficit
